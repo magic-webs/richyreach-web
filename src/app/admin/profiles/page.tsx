@@ -37,7 +37,7 @@ export default function AdminProfilesPage() {
 
   const verifyMutation = useMutation({
     mutationFn: async ({ accountId, accountType, action, note }: { accountId: string, accountType: "influencer" | "brand", action: "approve" | "reject", note?: string }) => {
-      const res = await api("/api/admin/verify-profile", {
+      const res = await api("/admin/verify-profile", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -58,7 +58,7 @@ export default function AdminProfilesPage() {
 
   const updateProfileMutation = useMutation({
     mutationFn: async (payload: { accountId: string, accountType: "influencer" | "brand", updates: any }) => {
-      const res = await api("/api/admin/update-profile", {
+      const res = await api("/admin/update-profile", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -76,6 +76,30 @@ export default function AdminProfilesPage() {
       showToast(err?.message || "Network error", "error");
     },
   });
+
+  const creditMutation = useMutation({
+    mutationFn: async (payload: { accountId: string, accountType: "influencer" | "brand", coins: number, note?: string }) => {
+      const res = await api("/admin/wallet-credit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json() as any;
+      if (!json.success) throw new Error(json.error || json.message || "Failed to add wallet balance");
+      return json.data as { coins: number; balance: number };
+    },
+    onSuccess: (resData) => {
+      showToast(`₹${(resData.coins / 100).toLocaleString("en-IN")} added · new balance ₹${(resData.balance / 100).toLocaleString("en-IN")}`);
+      queryClient.invalidateQueries({ queryKey: ["admin-profiles"] });
+    },
+    onError: (err: any) => {
+      showToast(err?.message || "Network error", "error");
+    },
+  });
+
+  const handleCredit = async (accountId: string, accountType: "influencer" | "brand", coins: number, note?: string) => {
+    await creditMutation.mutateAsync({ accountId, accountType, coins, note });
+  };
 
   const handleVerify = (accountId: string, accountType: "influencer" | "brand", action: "approve" | "reject", note?: string) => {
     verifyMutation.mutate({ accountId, accountType, action, note });
@@ -184,7 +208,7 @@ export default function AdminProfilesPage() {
               </div>
             ) : (
               influencerList.map((acc: any) => (
-                <InfluencerAccountCard key={acc.id} account={acc} onVerify={handleVerify} onEdit={handleEdit} />
+                <InfluencerAccountCard key={acc.id} account={acc} onVerify={handleVerify} onEdit={handleEdit} onCredit={handleCredit} />
               ))
             )
           ) : (
@@ -194,7 +218,7 @@ export default function AdminProfilesPage() {
               </div>
             ) : (
               brandList.map((acc: any) => (
-                <BrandAccountCard key={acc.id} account={acc} onVerify={handleVerify} onEdit={handleEdit} />
+                <BrandAccountCard key={acc.id} account={acc} onVerify={handleVerify} onEdit={handleEdit} onCredit={handleCredit} />
               ))
             )
           )}

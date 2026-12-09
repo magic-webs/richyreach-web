@@ -40,7 +40,7 @@ export default function EditProfilePage() {
   const updateProfileMutation = useMutation({
     mutationFn: async (updates: any) => {
       const payload = { accountId: id, accountType: type, updates };
-      const res = await api("/api/admin/update-profile", {
+      const res = await api("/admin/update-profile", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },

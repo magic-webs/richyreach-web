@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { StatusBadge } from "./StatusBadge";
+import { WalletCredit } from "./WalletCredit";
 
-export function BrandAccountCard({ account, onVerify, onEdit }: { account: any; onVerify: (id: string, type: "influencer" | "brand", action: "approve" | "reject", note?: string) => void; onEdit: (account: any, type: "brand") => void; }) {
+export function BrandAccountCard({ account, onVerify, onEdit, onCredit }: { account: any; onVerify: (id: string, type: "influencer" | "brand", action: "approve" | "reject", note?: string) => void; onEdit: (account: any, type: "brand") => void; onCredit: (accountId: string, accountType: "influencer" | "brand", coins: number, note?: string) => Promise<void>; }) {
   const [note, setNote] = useState("");
   const [acting, setActing] = useState(false);
 
@@ -83,6 +84,8 @@ export function BrandAccountCard({ account, onVerify, onEdit }: { account: any; 
           </div>
         </div>
       )}
+
+      <WalletCredit accountId={account.id} accountType="brand" walletCoins={account.walletCoins ?? 0} onCredit={onCredit} />
     </div>
   );
 }
