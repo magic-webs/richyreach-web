@@ -1,5 +1,8 @@
+import { useState } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { StatusBadge } from "./StatusBadge";
+import { api } from "@/lib/api-client";
 
 /** Coins/paise to a rupee string, e.g. 180000 → "₹1,800". */
 const rupees = (coins?: number | null) => `₹${((coins ?? 0) / 100).toLocaleString("en-IN")}`;
@@ -42,6 +45,109 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
+type PostLink = { label: string; url?: string | null };
+
+/** One creator's submission: who, how far along, and links to each thing they sent. */
+function SubmissionRow({ s, status, links }: { s: any; status: string; links: PostLink[] }) {
+  const present = links.filter((l) => l.url);
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3 py-3 border-t border-primary/10 first:border-t-0">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        <img src={s.avatar} alt="" className="w-8 h-8 rounded-full object-cover border border-primary/20 shrink-0" />
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-foreground truncate">{s.name || s.instagramHandle}</p>
+          <p className="text-[11px] text-primary/60 truncate">@{s.igHandle || s.instagramHandle}</p>
+        </div>
+        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-primary/10 text-primary/80 whitespace-nowrap">
+          {status.replace(/_/g, " ")}
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {present.length === 0 ? (
+          <span className="text-[11px] text-primary/40 italic">Nothing posted yet</span>
+        ) : (
+          present.map((l) => (
+            <a
+              key={l.label}
+              href={l.url!}
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-bold hover:bg-primary/90 transition-colors"
+            >
+              {l.label} ↗
+            </a>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** "View posts" toggle; fetches the creators' submissions the first time it opens. */
+function Submissions({ kind, id, count }: { kind: "campaigns" | "arenas"; id: string; count: number }) {
+  const [open, setOpen] = useState(false);
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["admin-submissions", kind, id],
+    queryFn: async () => {
+      const res = await api(`/admin/${kind}/${id}/submissions`);
+      const json = await res.json() as any;
+      if (!json.success) throw new Error(json.error || json.message || "Failed to load");
+      return json.data as any[];
+    },
+    enabled: open,
+  });
+
+  return (
+    <div className="pt-3 border-t border-primary/10">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="text-xs font-bold text-primary hover:underline cursor-pointer"
+      >
+        {open ? "Hide posts" : `View posts (${count})`}
+      </button>
+      {open && (
+        <div className="mt-2">
+          {isLoading ? (
+            <p className="text-xs text-primary/50 py-2">Loading…</p>
+          ) : error ? (
+            <p className="text-xs text-destructive py-2">Couldn&apos;t load posts: {(error as Error).message}</p>
+          ) : !data?.length ? (
+            <p className="text-xs text-primary/50 py-2">No creators have joined yet.</p>
+          ) : (
+            data.map((s) =>
+              kind === "campaigns" ? (
+                <SubmissionRow
+                  key={s.id}
+                  s={s}
+                  status={s.status === "accepted" ? s.collaborationStatus : s.status}
+                  links={[
+                    { label: "View post", url: s.postLink },
+                    { label: "Video", url: s.videoUrl },
+                    { label: "Script", url: s.scriptUrl },
+                  ]}
+                />
+              ) : (
+                <SubmissionRow
+                  key={s.id}
+                  s={s}
+                  status={s.verificationStatus}
+                  links={[
+                    { label: "View post", url: s.postUrl },
+                    { label: "Review", url: s.reviewLink },
+                    { label: "Screenshot", url: s.submissionUrl },
+                  ]}
+                />
+              )
+            )
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function CampaignCard({ campaign: c }: { campaign: any }) {
   return (
     <div className="bg-primary/5 border border-primary/10 rounded-2xl p-5 space-y-4 hover:border-primary/30 transition-colors shadow-sm dark:shadow-none">
@@ -67,6 +173,8 @@ export function CampaignCard({ campaign: c }: { campaign: any }) {
         <Stat label="Runs" value={`${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}`} />
         <Stat label="In escrow" value={rupees(c.escrowCoins)} />
       </div>
+
+      <Submissions kind="campaigns" id={c.id} count={c.applicationCount ?? 0} />
     </div>
   );
 }
@@ -103,6 +211,8 @@ export function ArenaCard({ arena: a }: { arena: any }) {
         <Stat label="Runs" value={`${fmtDate(a.startDate)} – ${fmtDate(a.endDate)}`} />
         {a.businessName && <Stat label="Business" value={a.businessName} />}
       </div>
+
+      <Submissions kind="arenas" id={a.id} count={a.participantCount ?? 0} />
     </div>
   );
 }
