@@ -10,7 +10,17 @@ import * as Pika from "@pikaicons/core-free";
 import { PikaIcon, type PikaIconData } from "@/components/pika-icon";
 import { api } from "@/lib/api-client";
 
-type NavItem = { name: string; href: string; icon: { stroke: PikaIconData; solid: PikaIconData } };
+type NavItem = {
+  name: string;
+  href: string;
+  icon: { stroke: PikaIconData; solid: PikaIconData };
+  /** Sidebar group heading. */
+  section: string;
+  /** Reached from the sidebar's account menu instead of a nav row. */
+  hideInSidebar?: boolean;
+};
+
+const isNavActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
 
 export const useAuth = () => {
   const user = useAuthStore((s) => s.user);
@@ -31,6 +41,8 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const navScrollRef = useRef<HTMLElement>(null);
+  const [navFade, setNavFade] = useState({ top: false, bottom: false });
 
   // Track whether we've finished our custom session bootstrap
   const [sessionChecked, setSessionChecked] = useState(false);
@@ -97,42 +109,52 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
   const getRoleNavItems = (): NavItem[] => {
     if (user.id === "") return [];
 
+    const I = (stroke: PikaIconData, solid: PikaIconData) => ({ stroke, solid });
     if (user.role === "brand") {
       return [
-        { name: "Dashboard", href: "/brand/dashboard", icon: { stroke: Pika.GridDashboardCircleIcon, solid: Pika.GridDashboardCircleSolidIcon } },
-        { name: "Campaigns", href: "/brand/campaigns/create", icon: { stroke: Pika.PlusCircleIcon, solid: Pika.PlusCircleSolidIcon } },
-        { name: "Marketplace", href: "/brand/marketplace", icon: { stroke: Pika.ShoppingCartIcon, solid: Pika.ShoppingCartSolidIcon } },
-        { name: "Wallet", href: "/brand/wallet", icon: { stroke: Pika.WalletIcon, solid: Pika.WalletSolidIcon } },
-        { name: "Messaging", href: "/brand/chat", icon: { stroke: Pika.ChatIcon, solid: Pika.ChatSolidIcon } },
-        { name: "Profile", href: "/brand/profile", icon: { stroke: Pika.UserCircleIcon, solid: Pika.UserCircleSolidIcon } },
+        { name: "Dashboard", href: "/brand/dashboard", icon: I(Pika.GridDashboardCircleIcon, Pika.GridDashboardCircleSolidIcon), section: "Main" },
+        { name: "Marketplace", href: "/brand/marketplace", icon: I(Pika.ShoppingCartIcon, Pika.ShoppingCartSolidIcon), section: "Main" },
+        { name: "Messaging", href: "/brand/chat", icon: I(Pika.ChatIcon, Pika.ChatSolidIcon), section: "Main" },
+        { name: "Wallet", href: "/brand/wallet", icon: I(Pika.WalletIcon, Pika.WalletSolidIcon), section: "Money" },
+        { name: "Profile", href: "/brand/profile", icon: I(Pika.UserCircleIcon, Pika.UserCircleSolidIcon), section: "Account", hideInSidebar: true },
       ];
     }
     if (user.role === "influencer") {
       return [
-        { name: "Dashboard", href: "/influencer/dashboard", icon: { stroke: Pika.GridDashboardCircleIcon, solid: Pika.GridDashboardCircleSolidIcon } },
-        { name: "Marketplace", href: "/influencer/marketplace", icon: { stroke: Pika.ShoppingCartIcon, solid: Pika.ShoppingCartSolidIcon } },
-        { name: "Arena", href: "/influencer/arena", icon: { stroke: Pika.CrownWinnerKingIcon, solid: Pika.CrownWinnerKingSolidIcon } },
-        { name: "Earnings", href: "/influencer/earnings", icon: { stroke: Pika.CreditCardIcon, solid: Pika.CreditCardSolidIcon } },
-        { name: "Wallet", href: "/influencer/wallet", icon: { stroke: Pika.WalletIcon, solid: Pika.WalletSolidIcon } },
-        { name: "Messaging", href: "/influencer/chat", icon: { stroke: Pika.ChatIcon, solid: Pika.ChatSolidIcon } },
-        { name: "Profile", href: "/influencer/profile", icon: { stroke: Pika.UserCircleIcon, solid: Pika.UserCircleSolidIcon } },
+        { name: "Dashboard", href: "/influencer/dashboard", icon: I(Pika.GridDashboardCircleIcon, Pika.GridDashboardCircleSolidIcon), section: "Main" },
+        { name: "Marketplace", href: "/influencer/marketplace", icon: I(Pika.ShoppingCartIcon, Pika.ShoppingCartSolidIcon), section: "Main" },
+        { name: "Arena", href: "/influencer/arena", icon: I(Pika.CrownWinnerKingIcon, Pika.CrownWinnerKingSolidIcon), section: "Main" },
+        { name: "Messaging", href: "/influencer/chat", icon: I(Pika.ChatIcon, Pika.ChatSolidIcon), section: "Main" },
+        { name: "Earnings", href: "/influencer/earnings", icon: I(Pika.CreditCardIcon, Pika.CreditCardSolidIcon), section: "Money" },
+        { name: "Wallet", href: "/influencer/wallet", icon: I(Pika.WalletIcon, Pika.WalletSolidIcon), section: "Money" },
+        { name: "Profile", href: "/influencer/profile", icon: I(Pika.UserCircleIcon, Pika.UserCircleSolidIcon), section: "Account", hideInSidebar: true },
       ];
     }
     // admin
     return [
-      { name: "Dashboard", href: "/admin/dashboard", icon: { stroke: Pika.GridDashboardCircleIcon, solid: Pika.GridDashboardCircleSolidIcon } },
-      { name: "Profiles", href: "/admin/profiles", icon: { stroke: Pika.UserCircleIcon, solid: Pika.UserCircleSolidIcon } },
-      { name: "Campaign Images", href: "/admin/campaign-images", icon: { stroke: Pika.PhotoImageIcon, solid: Pika.PhotoImageSolidIcon } },
-      { name: "Arena Banners", href: "/admin/arena-images", icon: { stroke: Pika.TrophyIcon, solid: Pika.TrophySolidIcon } },
-      { name: "Trending Songs", href: "/admin/trending-songs", icon: { stroke: Pika.MusicBeamNoteIcon, solid: Pika.MusicBeamNoteSolidIcon } },
-      { name: "Promo Banners", href: "/admin/banners", icon: { stroke: Pika.FlagIcon, solid: Pika.FlagSolidIcon } },
-      { name: "Notifications", href: "/admin/notifications", icon: { stroke: Pika.NotificationBellOnIcon, solid: Pika.NotificationBellOnSolidIcon } },
-      { name: "Messaging", href: "/admin/chat", icon: { stroke: Pika.ChatIcon, solid: Pika.ChatSolidIcon } },
-      { name: "Settings", href: "/admin/settings", icon: { stroke: Pika.FilterHorizontalIcon, solid: Pika.FilterHorizontalSolidIcon } },
+      { name: "Dashboard", href: "/admin/dashboard", icon: I(Pika.GridDashboardCircleIcon, Pika.GridDashboardCircleSolidIcon), section: "Main" },
+      { name: "Profiles", href: "/admin/profiles", icon: I(Pika.UserCircleIcon, Pika.UserCircleSolidIcon), section: "Main" },
+      { name: "Messaging", href: "/admin/chat", icon: I(Pika.ChatIcon, Pika.ChatSolidIcon), section: "Main" },
+      { name: "Notifications", href: "/admin/notifications", icon: I(Pika.NotificationBellOnIcon, Pika.NotificationBellOnSolidIcon), section: "Main" },
+      { name: "Campaign Images", href: "/admin/campaign-images", icon: I(Pika.PhotoImageIcon, Pika.PhotoImageSolidIcon), section: "Content" },
+      { name: "Arena Banners", href: "/admin/arena-images", icon: I(Pika.TrophyIcon, Pika.TrophySolidIcon), section: "Content" },
+      { name: "Trending Songs", href: "/admin/trending-songs", icon: I(Pika.MusicBeamNoteIcon, Pika.MusicBeamNoteSolidIcon), section: "Content" },
+      { name: "Promo Banners", href: "/admin/banners", icon: I(Pika.FlagIcon, Pika.FlagSolidIcon), section: "Content" },
+      { name: "Settings", href: "/admin/settings", icon: I(Pika.FilterHorizontalIcon, Pika.FilterHorizontalSolidIcon), section: "System" },
     ];
   };
 
   const currentNavItems = getRoleNavItems();
+
+  // Sidebar rows grouped under their section headings, in first-seen order.
+  const sidebarSections = currentNavItems
+    .filter((item) => !item.hideInSidebar)
+    .reduce<{ title: string; items: NavItem[] }[]>((groups, item) => {
+      const group = groups.find((g) => g.title === item.section);
+      if (group) group.items.push(item);
+      else groups.push({ title: item.section, items: [item] });
+      return groups;
+    }, []);
 
   // Admins have no profile page; their account lives under Settings.
   const accountHref = user.role === "admin" ? "/admin/settings" : `/${user.role}/profile`;
@@ -158,6 +180,25 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
       document.removeEventListener("keydown", onKey);
     };
   }, [showProfileMenu]);
+
+  // Fade the sidebar list's edges only where there is more to scroll to.
+  useEffect(() => {
+    const el = navScrollRef.current;
+    if (!el) return;
+    const update = () => {
+      const top = el.scrollTop > 2;
+      const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+      setNavFade((f) => (f.top === top && f.bottom === bottom ? f : { top, bottom }));
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      ro.disconnect();
+    };
+  }, [isHydrated, sessionChecked, user.id, user.role, isCollapsed]);
 
   // Close it when the route changes.
   useEffect(() => { setShowProfileMenu(false); }, [pathname]);
@@ -285,47 +326,94 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
         )}
 
         {/* Sidebar Nav */}
-        <aside className={`hidden md:flex ${isCollapsed ? "w-20" : "w-64"} transition-all duration-300 border-r border-slate-200/80 dark:border-slate-800/60 ${isAdmin ? "bg-white" : "bg-white/70"} dark:bg-slate-900/35 backdrop-blur-xl shrink-0 h-full p-4 flex-col justify-between z-20`}>
-          <div>
-            <div className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3 px-2"} mb-8 relative`}>
-              <Image
-                src="/logo/richyreach-logo.png"
-                alt="RichyReach"
-                width={40}
-                height={40}
-                priority
-                className="h-10 w-10 shrink-0 object-contain"
-              />
-              {!isCollapsed && (
-                <span className={`text-xl font-bold tracking-tight font-serif-brand truncate ${isAdmin ? "text-[#111111]" : "bg-clip-text text-transparent bg-gradient-to-r from-[#3F030B] via-[#7E1523] to-slate-800 dark:from-white dark:to-slate-300"}`}>
-                  Richy Reach
-                </span>
-              )}
-            </div>
-
-            <nav className="space-y-1.5">
-              {currentNavItems.map((item) => {
-                const isActive = pathname === item.href;
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    title={isCollapsed ? item.name : undefined}
-                    className={`flex items-center ${isCollapsed ? "justify-center px-0" : "gap-3 px-3.5"} py-2.5 rounded-xl text-sm font-medium transition-all ${isActive
-                      ? "bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary shadow-sm"
-                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/40 hover:text-slate-900 dark:hover:text-slate-200"
-                      }`}
-                  >
-                    <PikaIcon icon={isActive ? item.icon.solid : item.icon.stroke} />
-                    {!isCollapsed && <span className="truncate">{item.name}</span>}
-                  </Link>
-                );
-              })}
-            </nav>
+        <aside className={`hidden md:flex ${isCollapsed ? "w-20" : "w-72"} transition-[width] duration-300 border-r border-slate-200/80 dark:border-slate-800/60 bg-white dark:bg-slate-900/35 shrink-0 h-full flex-col z-20`}>
+          {/* Brand + collapse */}
+          <div className={`flex items-center ${isCollapsed ? "flex-col gap-3 px-3 pt-5 pb-4" : "gap-3 px-5 pt-6 pb-5"}`}>
+            <Image
+              src="/logo/richyreach-logo.png"
+              alt="RichyReach"
+              width={40}
+              height={40}
+              priority
+              className="h-10 w-10 shrink-0 object-contain"
+            />
+            {!isCollapsed && (
+              <span className={`flex-1 text-xl font-bold tracking-tight font-serif-brand truncate ${isAdmin ? "text-[#111111]" : "bg-clip-text text-transparent bg-gradient-to-r from-[#3F030B] via-[#7E1523] to-slate-800 dark:from-white dark:to-slate-300"}`}>
+                Richy Reach
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsCollapsed(!isCollapsed)}
+              title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              <PikaIcon icon={Pika.SidebarMenuIcon} size={20} className={isCollapsed ? "rotate-180" : ""} />
+            </button>
           </div>
 
-          <div className="mt-auto space-y-2">
-            {/* Profile menu */}
+          <div className="mx-5 border-t border-slate-200/80 dark:border-slate-800/60" />
+
+          {/* Sections */}
+          <nav
+            ref={navScrollRef}
+            className={`flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${isCollapsed ? "px-3" : "px-4"} py-4 space-y-6`}
+            style={(() => {
+              const mask = `linear-gradient(to bottom, ${navFade.top ? "transparent" : "#000"} 0, #000 ${navFade.top ? "40px" : "0"}, #000 calc(100% - ${navFade.bottom ? "72px" : "0px"}), ${navFade.bottom ? "transparent" : "#000"} 100%)`;
+              return { maskImage: mask, WebkitMaskImage: mask };
+            })()}
+          >
+            {sidebarSections.map((group, groupIndex) => (
+              <div key={group.title}>
+                {isCollapsed ? (
+                  groupIndex > 0 && <div className="mx-auto mb-2 h-px w-6 bg-slate-200 dark:bg-slate-800" />
+                ) : (
+                  <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">{group.title}</p>
+                )}
+                <div className="space-y-1">
+                  {group.items.map((item) => {
+                    const isActive = isNavActive(pathname, item.href);
+                    return (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        title={isCollapsed ? item.name : undefined}
+                        aria-current={isActive ? "page" : undefined}
+                        className={`flex items-center ${isCollapsed ? "justify-center h-11" : "gap-3 px-3 h-11"} rounded-2xl border-2 text-[15px] font-medium transition-colors ${isActive
+                          ? "border-slate-900 dark:border-slate-100 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white"
+                          : "border-transparent text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100"
+                          }`}
+                      >
+                        <PikaIcon icon={isActive ? item.icon.solid : item.icon.stroke} size={22} className="shrink-0" />
+                        {!isCollapsed && <span className="truncate">{item.name}</span>}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
+
+          {/* Primary action */}
+          {user.role === "brand" && (
+            <div className={isCollapsed ? "px-3 pb-3" : "px-4 pb-4"}>
+              <Link
+                href="/brand/campaigns/create"
+                title={isCollapsed ? "New Campaign" : undefined}
+                className={`flex items-center justify-center gap-2 h-12 rounded-2xl bg-primary text-primary-foreground text-[15px] font-semibold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-colors`}
+              >
+                <PikaIcon icon={Pika.PlusCircleIcon} size={20} className="shrink-0" />
+                {!isCollapsed && "New Campaign"}
+              </Link>
+            </div>
+          )}
+
+          {/* Account */}
+          <div className={`border-t border-slate-200/80 dark:border-slate-800/60 ${isCollapsed ? "px-3 py-3" : "px-4 pt-4 pb-5"}`}>
+            {!isCollapsed && (
+              <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Account</p>
+            )}
             <div ref={profileMenuRef} className="relative">
               {showProfileMenu && (
                 <div
@@ -341,7 +429,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
                   <Link
                     href={accountHref}
                     role="menuitem"
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-primary/10 hover:text-primary transition-colors"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 transition-colors"
                   >
                     <PikaIcon icon={user.role === "admin" ? Pika.FilterHorizontalIcon : Pika.UserCircleIcon} size={18} />
                     {user.role === "admin" ? "Settings" : "Profile"}
@@ -363,36 +451,30 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
                 aria-haspopup="menu"
                 aria-expanded={showProfileMenu}
                 title={isCollapsed ? user.name || "Account" : undefined}
-                className={`w-full flex items-center ${isCollapsed ? "justify-center p-1.5" : "gap-3 p-2"} rounded-xl border border-transparent hover:border-slate-200 dark:hover:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/40 transition-colors cursor-pointer text-left`}
+                className={`w-full flex items-center ${isCollapsed ? "justify-center p-1" : "gap-3 px-2 py-2"} rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors cursor-pointer text-left`}
               >
                 {user.avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element -- dicebear SVG avatars
-                  <img src={user.avatar} alt="" className="h-9 w-9 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 object-cover" />
+                  <img src={user.avatar} alt="" className="h-11 w-11 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 object-cover" />
                 ) : (
-                  <span className="h-9 w-9 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
+                  <span className="h-11 w-11 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 flex items-center justify-center text-base font-semibold">
                     {(user.name || user.email || "?").charAt(0).toUpperCase()}
                   </span>
                 )}
                 {!isCollapsed && (
                   <>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{user.name || "Account"}</span>
-                      <span className="block text-xs text-slate-500 truncate">{user.email}</span>
+                      <span className="block text-[15px] font-semibold text-slate-900 dark:text-slate-100 truncate">{user.name || "Account"}</span>
+                      <span className="block text-sm text-slate-500 truncate">{user.email}</span>
                     </span>
-                    <PikaIcon icon={Pika.ChevronUpIcon} size={16} className={`shrink-0 text-slate-400 transition-transform ${showProfileMenu ? "" : "rotate-180"}`} />
+                    <span className="flex flex-col shrink-0 text-slate-400 -space-y-1.5">
+                      <PikaIcon icon={Pika.ChevronUpIcon} size={14} />
+                      <PikaIcon icon={Pika.ChevronDownIcon} size={14} />
+                    </span>
                   </>
                 )}
               </button>
             </div>
-
-            <button
-              onClick={() => setIsCollapsed(!isCollapsed)}
-              className="w-full p-2 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            >
-              <svg className={`w-5 h-5 transition-transform duration-300 ${isCollapsed ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
-              </svg>
-            </button>
           </div>
         </aside>
 
@@ -475,7 +557,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
               const filteredItems = user.role === "admin"
                 ? currentNavItems.filter(item => ["Dashboard", "Profiles", "Messaging"].includes(item.name))
                 : currentNavItems.filter(item => !["Wallet", "Messaging", "Earnings"].includes(item.name));
-              const activeIndex = filteredItems.findIndex(item => pathname === item.href || pathname.startsWith(item.href + "/"));
+              const activeIndex = filteredItems.findIndex(item => isNavActive(pathname, item.href));
 
               return (
                 <>
@@ -490,7 +572,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
                   />
 
                   {filteredItems.map((item) => {
-                    const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+                    const isActive = isNavActive(pathname, item.href);
                     return (
                       <Link
                         key={item.name}
