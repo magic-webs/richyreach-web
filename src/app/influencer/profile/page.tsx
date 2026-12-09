@@ -97,11 +97,16 @@ export default function InfluencerProfilePage() {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
+      // The backend's Instagram callback lands here with the outcome
+      // (?instagram=success&username=… or ?instagram=error&error=…).
       const url = new URL(window.location.href);
-      if (url.searchParams.get("instagram_sync") === "success") {
-        url.searchParams.delete("instagram_sync");
+      const outcome = url.searchParams.get("instagram");
+      if (outcome) {
+        const error = url.searchParams.get("error");
+        ["instagram", "username", "error"].forEach((k) => url.searchParams.delete(k));
         window.history.replaceState({}, "", url.toString());
-        syncInstagramData();
+        if (outcome === "success") syncInstagramData();
+        else setSaveError(error || "Instagram connection failed.");
       }
     }
     // eslint-disable-next-line
@@ -136,7 +141,8 @@ export default function InfluencerProfilePage() {
       setSaveError(null);
       // The backend builds the Instagram OAuth URL for the active influencer profile
       // (the same endpoint the mobile app uses) and saves the account on its callback.
-      const res = await api("/v1/social/instagram/login");
+      // client=web makes the callback return here instead of handing off to the app.
+      const res = await api("/v1/social/instagram/login?client=web");
       const json = (await res.json()) as { success?: boolean; data?: { url?: string }; error?: string; message?: string };
       if (!res.ok || !json.data?.url) throw new Error(json.error || json.message || "Failed to start Instagram login.");
       window.location.href = json.data.url;
