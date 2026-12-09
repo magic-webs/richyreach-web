@@ -7,7 +7,6 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { api } from "@/lib/api-client";
 import { GlassButton } from "@/components/ui/glass-button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { authClient } from "@/lib/auth-client";
 
 import { OverviewTab } from "./_components/overview-tab";
 import { AnalyticsTab } from "./_components/analytics-tab";
@@ -135,10 +134,12 @@ export default function InfluencerProfilePage() {
     try {
       setSaving(true);
       setSaveError(null);
-      await authClient.signIn.social({
-        provider: "instagram",
-        callbackURL: "/influencer/profile?instagram_sync=success"
-      });
+      // The backend builds the Instagram OAuth URL for the active influencer profile
+      // (the same endpoint the mobile app uses) and saves the account on its callback.
+      const res = await api("/v1/social/instagram/login");
+      const json = (await res.json()) as { success?: boolean; data?: { url?: string }; error?: string; message?: string };
+      if (!res.ok || !json.data?.url) throw new Error(json.error || json.message || "Failed to start Instagram login.");
+      window.location.href = json.data.url;
     } catch (err: any) {
       console.error(err);
       setSaveError(err?.message || "Failed to initiate Instagram login.");
