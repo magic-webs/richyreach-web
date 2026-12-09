@@ -6,6 +6,7 @@ import { useAuth } from "../../../layout-shell";
 import { StatusBadge } from "./StatusBadge";
 import { Submissions, rupees, fmtDate, ARENA_TYPE } from "./ListingCards";
 import { api } from "@/lib/api-client";
+import { ListingActions } from "./ListingActions";
 
 type Row = [label: string, value: React.ReactNode];
 
@@ -75,7 +76,7 @@ function Rules({ raw }: { raw?: string | null }) {
   return null;
 }
 
-function Header({ item, image, backHref, backLabel }: { item: any; image?: string | null; backHref: string; backLabel: string }) {
+function Header({ item, image, backHref, backLabel, kind }: { item: any; image?: string | null; backHref: string; backLabel: string; kind: "campaign" | "arena" }) {
   return (
     <>
       <Link href={backHref} className="inline-block text-sm text-muted-foreground hover:text-foreground">← {backLabel}</Link>
@@ -94,6 +95,9 @@ function Header({ item, image, backHref, backLabel }: { item: any; image?: strin
           </Link>
           <span className="text-muted-foreground">· Created {fmtDate(item.createdAt)}</span>
         </div>
+        <div className="flex gap-2 pt-1">
+          <ListingActions kind={kind} item={item} redirectAfterDelete />
+        </div>
       </div>
       <Prose text={item.description} />
     </>
@@ -104,7 +108,7 @@ function CampaignDetail({ c }: { c: any }) {
   const links: string[] = (c.referenceLinks || "").split(",").map((s: string) => s.trim()).filter(Boolean);
   return (
     <>
-      <Header item={c} image={c.imageUrl} backHref="/admin/campaigns" backLabel="All campaigns" />
+      <Header item={c} image={c.imageUrl} backHref="/admin/campaigns" backLabel="All campaigns" kind="campaign" />
 
       <Section title="Overview" rows={[
         ["Type", human(c.campaignType)],
@@ -183,7 +187,7 @@ function ArenaDetail({ a }: { a: any }) {
   const isReview = a.arenaType === "google_review";
   return (
     <>
-      <Header item={a} image={a.bannerUrl} backHref="/admin/arenas" backLabel="All arenas" />
+      <Header item={a} image={a.bannerUrl} backHref="/admin/arenas" backLabel="All arenas" kind="arena" />
 
       <Section title="Overview" rows={[
         ["Type", ARENA_TYPE[a.arenaType] || human(a.arenaType)],

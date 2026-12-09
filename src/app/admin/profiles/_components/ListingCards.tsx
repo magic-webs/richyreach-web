@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { StatusBadge } from "./StatusBadge";
 import { api } from "@/lib/api-client";
+import { ListingActions } from "./ListingActions";
 
 /** Coins/paise to a rupee string, e.g. 180000 → "₹1,800". */
 export const rupees = (coins?: number | null) => `₹${((coins ?? 0) / 100).toLocaleString("en-IN")}`;
@@ -148,9 +149,10 @@ export function Submissions({ kind, id, count, defaultOpen = false }: { kind: "c
   );
 }
 
-function DetailsLink({ href }: { href: string }) {
+function DetailsLink({ href, kind, item }: { href: string; kind: "campaign" | "arena"; item: any }) {
   return (
-    <div className="pt-3 border-t border-primary/10 flex justify-end">
+    <div className="pt-3 border-t border-primary/10 flex flex-wrap items-center justify-end gap-2">
+      <ListingActions kind={kind} item={item} />
       <Link
         href={href}
         className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-colors"
@@ -187,7 +189,7 @@ export function CampaignCard({ campaign: c }: { campaign: any }) {
         <Stat label="In escrow" value={rupees(c.escrowCoins)} />
       </div>
 
-      <DetailsLink href={`/admin/campaigns/${c.id}`} />
+      <DetailsLink href={`/admin/campaigns/${c.id}`} kind="campaign" item={c} />
     </div>
   );
 }
@@ -225,7 +227,7 @@ export function ArenaCard({ arena: a }: { arena: any }) {
         {a.businessName && <Stat label="Business" value={a.businessName} />}
       </div>
 
-      <DetailsLink href={`/admin/arenas/${a.id}`} />
+      <DetailsLink href={`/admin/arenas/${a.id}`} kind="arena" item={a} />
     </div>
   );
 }
