@@ -213,7 +213,7 @@ function DeleteDialog({ kind, item, open, onOpenChange, afterDelete }: { kind: K
       if (!json.success) throw new Error(json.error || json.message || "Failed to delete");
     },
     onSuccess: () => {
-      toast.success(kind === "campaign" ? "Campaign deleted and refunded" : "Arena cancelled and refunded");
+      toast.success(kind === "campaign" ? "Campaign deleted" : "Arena deleted");
       queryClient.invalidateQueries({ queryKey: ["admin-listing", kind] });
       queryClient.invalidateQueries({ queryKey: ["admin-listing-detail", kind, item.id] });
       queryClient.invalidateQueries({ queryKey: ["admin-submissions"] });
@@ -231,7 +231,9 @@ function DeleteDialog({ kind, item, open, onOpenChange, afterDelete }: { kind: K
           <DialogDescription>
             {kind === "campaign"
               ? <>“{item.title}” will be removed for good, with its applications. Any money still held for it goes back to {item.companyName || "the brand"}&apos;s wallet. This isn&apos;t possible once creators have been accepted.</>
-              : <>“{item.title}” will be cancelled. Every creator who paid an entry fee gets it back, and the unspent prize pool goes back to {item.companyName || "the brand"}&apos;s wallet.</>}
+              : ["draft", "active", "paused"].includes(item.status)
+                ? <>“{item.title}” will be removed for good. First, every creator who paid an entry fee gets it back, and the unspent prize pool goes back to {item.companyName || "the brand"}&apos;s wallet.</>
+                : <>“{item.title}” is already {item.status}, so no money moves. It will be removed for good, with its entries. Past refunds and payouts stay in the wallet history.</>}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -252,8 +254,6 @@ export function ListingActions({ kind, item, redirectAfterDelete = false }: { ki
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  // An arena that is already over can't be cancelled again.
-  const canDelete = kind === "campaign" || !["cancelled", "completed"].includes(item.status);
   const btn = "px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer";
 
   return (
@@ -261,11 +261,9 @@ export function ListingActions({ kind, item, redirectAfterDelete = false }: { ki
       <button type="button" onClick={() => setEditing(true)} className={`${btn} bg-primary/10 hover:bg-primary/20 text-primary`}>
         Edit
       </button>
-      {canDelete && (
-        <button type="button" onClick={() => setDeleting(true)} className={`${btn} bg-destructive/10 hover:bg-destructive/20 text-destructive`}>
-          Delete
-        </button>
-      )}
+      <button type="button" onClick={() => setDeleting(true)} className={`${btn} bg-destructive/10 hover:bg-destructive/20 text-destructive`}>
+        Delete
+      </button>
       {/* Mounted only while open, so the form starts from the latest data each time. */}
       {editing && <EditDialog kind={kind} id={item.id} open={editing} onOpenChange={setEditing} />}
       {deleting && (
@@ -274,7 +272,7 @@ export function ListingActions({ kind, item, redirectAfterDelete = false }: { ki
           item={item}
           open={deleting}
           onOpenChange={setDeleting}
-          afterDelete={redirectAfterDelete && kind === "campaign" ? () => router.push("/admin/campaigns") : undefined}
+          afterDelete={redirectAfterDelete ? () => router.push(kind === "campaign" ? "/admin/campaigns" : "/admin/arenas") : undefined}
         />
       )}
     </>
