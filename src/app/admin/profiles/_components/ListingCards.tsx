@@ -2,7 +2,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { StatusBadge } from "./StatusBadge";
-import { api } from "@/lib/api-client";
+import { apiJson, retryNetworkOnly } from "@/lib/api-json";
 import { ListingActions } from "./ListingActions";
 
 /** Coins/paise to a rupee string, e.g. 180000 → "₹1,800". */
@@ -89,12 +89,8 @@ export function Submissions({ kind, id, count, defaultOpen = false }: { kind: "c
   const [open, setOpen] = useState(defaultOpen);
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin-submissions", kind, id],
-    queryFn: async () => {
-      const res = await api(`/admin/${kind}/${id}/submissions`);
-      const json = await res.json() as any;
-      if (!json.success) throw new Error(json.error || json.message || "Failed to load");
-      return json.data as any[];
-    },
+    queryFn: () => apiJson<any[]>(`/admin/${kind}/${id}/submissions`),
+    retry: retryNetworkOnly,
     enabled: open,
   });
 

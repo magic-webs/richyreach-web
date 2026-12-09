@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../../../layout-shell";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api-client";
+import { apiJson, retryNetworkOnly } from "@/lib/api-json";
 
 export default function EditProfilePage() {
   const params = useParams();
@@ -22,14 +23,12 @@ export default function EditProfilePage() {
     setTimeout(() => setToast(null), 3500);
   };
 
-  const { data: account, isLoading } = useQuery({
+  const { data: account, isLoading, error } = useQuery({
     queryKey: ["admin-profile", type, id],
-    queryFn: async () => {
-      const res = await api(`/api/admin/profile/${type}/${id}`, { credentials: "include" });
-      const json = await res.json() as any;
-      if (!json.success) throw new Error(json.error || "Failed to load");
-      return json.data;
-    },
+    // api() already prefixes the base URL, which ends in /api.
+    queryFn: () => apiJson(`/admin/profile/${type}/${id}`),
+    // A "not found" from the server shows at once; only network failures are retried.
+    retry: retryNetworkOnly,
     enabled: user?.role === "admin" && !!type && !!id,
   });
 
@@ -81,7 +80,7 @@ export default function EditProfilePage() {
 
   if (user?.role !== "admin") return <div className="p-10 text-center">Admin access required.</div>;
   if (isLoading) return <div className="p-10 text-center">Loading...</div>;
-  if (!account) return <div className="p-10 text-center">Account not found.</div>;
+  if (!account) return <div className="p-10 text-center">{error ? `Couldn't load this account: ${(error as Error).message}` : "Account not found."}</div>;
 
   const inputClass = "w-full px-4 py-2.5 text-sm bg-background border border-primary/20 rounded-xl text-foreground placeholder-primary/40 outline-none focus:border-primary/50 transition-colors";
   const labelClass = "text-xs font-bold text-primary/70 mb-1.5 block uppercase tracking-wider";

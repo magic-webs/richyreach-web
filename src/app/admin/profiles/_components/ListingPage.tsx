@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../../layout-shell";
 import { CampaignCard, ArenaCard } from "./ListingCards";
 import { Pagination } from "./Pagination";
-import { api } from "@/lib/api-client";
+import { apiJson, retryNetworkOnly } from "@/lib/api-json";
 
 const PAGE_SIZE = 10;
 
@@ -38,12 +38,8 @@ export function ListingPage({ kind }: { kind: "campaign" | "arena" }) {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin-listing", kind],
-    queryFn: async () => {
-      const res = await api(cfg.endpoint);
-      const json = await res.json() as any;
-      if (!json.success) throw new Error(json.error || json.message || "Failed to load");
-      return json.data as any[];
-    },
+    queryFn: () => apiJson<any[]>(cfg.endpoint),
+    retry: retryNetworkOnly,
     enabled: user?.role === "admin",
   });
 

@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../../layout-shell";
 import { StatusBadge } from "./StatusBadge";
 import { Submissions, rupees, fmtDate, ARENA_TYPE } from "./ListingCards";
-import { api } from "@/lib/api-client";
+import { apiJson, retryNetworkOnly } from "@/lib/api-json";
 import { ListingActions } from "./ListingActions";
 
 type Row = [label: string, value: React.ReactNode];
@@ -236,12 +236,8 @@ export function ListingDetail({ kind, id }: { kind: "campaign" | "arena"; id: st
   const path = kind === "campaign" ? "campaigns" : "arenas";
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin-listing-detail", kind, id],
-    queryFn: async () => {
-      const res = await api(`/admin/${path}/${id}`);
-      const json = await res.json() as any;
-      if (!json.success) throw new Error(json.error || json.message || "Failed to load");
-      return json.data;
-    },
+    queryFn: () => apiJson(`/admin/${path}/${id}`),
+    retry: retryNetworkOnly,
     enabled: user?.role === "admin" && !!id,
   });
 

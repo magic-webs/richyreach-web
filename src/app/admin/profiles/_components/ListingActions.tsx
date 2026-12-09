@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { api } from "@/lib/api-client";
+import { apiJson, retryNetworkOnly } from "@/lib/api-json";
 
 type Kind = "campaign" | "arena";
 type Field = { key: string; label: string; type?: "text" | "textarea" | "number" | "date" | "url"; wide?: boolean };
@@ -83,12 +84,8 @@ function initialForm(kind: Kind, item: any) {
 function EditDialog({ kind, id, open, onOpenChange }: { kind: Kind; id: string; open: boolean; onOpenChange: (o: boolean) => void }) {
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin-listing-detail", kind, id],
-    queryFn: async () => {
-      const res = await api(`/admin/${kind === "campaign" ? "campaigns" : "arenas"}/${id}`);
-      const json = await res.json() as any;
-      if (!json.success) throw new Error(json.error || json.message || "Failed to load");
-      return json.data;
-    },
+    queryFn: () => apiJson(`/admin/${kind === "campaign" ? "campaigns" : "arenas"}/${id}`),
+    retry: retryNetworkOnly,
   });
 
   return (
