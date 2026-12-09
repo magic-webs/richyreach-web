@@ -2,11 +2,15 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import Icons from "@/components/icons";
 import { useAuthStore } from "@/store/useAuthStore";
-import { Rocket } from "lucide-react";
+import * as Pika from "@pikaicons/core-free";
+import { PikaIcon, type PikaIconData } from "@/components/pika-icon";
 import { api } from "@/lib/api-client";
+
+type NavItem = { name: string; href: string; icon: { stroke: PikaIconData; solid: PikaIconData } };
 
 export const useAuth = () => {
   const user = useAuthStore((s) => s.user);
@@ -25,6 +29,8 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
   const [showNotif, setShowNotif] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   // Track whether we've finished our custom session bootstrap
   const [sessionChecked, setSessionChecked] = useState(false);
@@ -76,101 +82,85 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
   }, []);
 
   const unreadCount = notifications.filter(n => !n.read).length;
+  const isAdmin = user.id !== "" && user.role === "admin";
+
+  // Admin theme on <body> so dialogs portalled outside the shell get it too.
+  useEffect(() => {
+    document.body.classList.toggle("theme-admin", isAdmin);
+    return () => document.body.classList.remove("theme-admin");
+  }, [isAdmin]);
 
   // Custom Inline SVG Icons to avoid import breaks
 
-  // Dynamic role-based navigation item filtering
-  const getRoleNavItems = () => {
+  // Dynamic role-based navigation item filtering.
+  // Pikaicons: stroke at rest, solid on the active item.
+  const getRoleNavItems = (): NavItem[] => {
     if (user.id === "") return [];
 
-    const items = [];
     if (user.role === "brand") {
-      items.push(
-        { name: "Dashboard", href: "/brand/dashboard", icon: Icons.Dashboard },
-        { name: "Campaigns", href: "/brand/campaigns/create", icon: () => <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> },
-        { name: "Marketplace", href: "/brand/marketplace", icon: Icons.Marketplace },
-        { name: "Calculators", href: "/calculators", icon: Icons.Calculator },
-        { name: "Wallet", href: "/brand/wallet", icon: () => <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg> },
-        { name: "Messaging", href: "/brand/chat", icon: Icons.Chat },
-        { name: "Profile", href: "/brand/profile", icon: Icons.Profile }
-      );
-    } else if (user.role === "influencer") {
-      items.push(
-        { name: "Dashboard", href: "/influencer/dashboard", icon: Icons.Dashboard },
-        { name: "Marketplace", href: "/influencer/marketplace", icon: Icons.Marketplace },
-        { name: "Arena", href: "/influencer/arena", icon: () => <Rocket className="w-5 h-5" /> },
-        { name: "Earnings", href: "/influencer/earnings", icon: Icons.Earnings },
-        { name: "Wallet", href: "/influencer/wallet", icon: () => <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg> },
-        { name: "Messaging", href: "/influencer/chat", icon: Icons.Chat },
-        { name: "Profile", href: "/influencer/profile", icon: Icons.Profile }
-      );
-    } else { // admin
-      items.push(
-        { name: "Dashboard", href: "/admin/dashboard", icon: Icons.Admin },
-        { name: "Profiles", href: "/admin/profiles", icon: Icons.Profile },
-        {
-          name: "Campaign Images",
-          href: "/admin/campaign-images",
-          icon: () => (
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          )
-        },
-        {
-          name: "Arena Banners",
-          href: "/admin/arena-images",
-          icon: () => (
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 2a4 4 0 00-4 4v4H7a2 2 0 00-2 2v2a6 6 0 0012 0v-2a2 2 0 00-2-2h-1V6a4 4 0 00-4-4zM6 12a1 1 0 011-1h1v4H7a1 1 0 01-1-1v-2zm12 0a1 1 0 01-1-1h-1v4h1a1 1 0 011-1v-2zM12 16v4m-3 0h6" />
-            </svg>
-          )
-        },
-        {
-          name: "Trending Songs",
-          href: "/admin/trending-songs",
-          icon: () => (
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-            </svg>
-          )
-        },
-        {
-          name: "Promo Banners",
-          href: "/admin/banners",
-          icon: () => (
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-            </svg>
-          )
-        },
-        {
-          name: "Notifications",
-          href: "/admin/notifications",
-          icon: () => (
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
-          )
-        },
-        { name: "Calculators", href: "/calculators", icon: Icons.Calculator },
-        { name: "Messaging", href: "/admin/chat", icon: Icons.Chat },
-        {
-          name: "Settings",
-          href: "/admin/settings",
-          icon: () => (
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          )
-        }
-      );
+      return [
+        { name: "Dashboard", href: "/brand/dashboard", icon: { stroke: Pika.GridDashboardCircleIcon, solid: Pika.GridDashboardCircleSolidIcon } },
+        { name: "Campaigns", href: "/brand/campaigns/create", icon: { stroke: Pika.PlusCircleIcon, solid: Pika.PlusCircleSolidIcon } },
+        { name: "Marketplace", href: "/brand/marketplace", icon: { stroke: Pika.ShoppingCartIcon, solid: Pika.ShoppingCartSolidIcon } },
+        { name: "Wallet", href: "/brand/wallet", icon: { stroke: Pika.WalletIcon, solid: Pika.WalletSolidIcon } },
+        { name: "Messaging", href: "/brand/chat", icon: { stroke: Pika.ChatIcon, solid: Pika.ChatSolidIcon } },
+        { name: "Profile", href: "/brand/profile", icon: { stroke: Pika.UserCircleIcon, solid: Pika.UserCircleSolidIcon } },
+      ];
     }
-    return items;
+    if (user.role === "influencer") {
+      return [
+        { name: "Dashboard", href: "/influencer/dashboard", icon: { stroke: Pika.GridDashboardCircleIcon, solid: Pika.GridDashboardCircleSolidIcon } },
+        { name: "Marketplace", href: "/influencer/marketplace", icon: { stroke: Pika.ShoppingCartIcon, solid: Pika.ShoppingCartSolidIcon } },
+        { name: "Arena", href: "/influencer/arena", icon: { stroke: Pika.CrownWinnerKingIcon, solid: Pika.CrownWinnerKingSolidIcon } },
+        { name: "Earnings", href: "/influencer/earnings", icon: { stroke: Pika.CreditCardIcon, solid: Pika.CreditCardSolidIcon } },
+        { name: "Wallet", href: "/influencer/wallet", icon: { stroke: Pika.WalletIcon, solid: Pika.WalletSolidIcon } },
+        { name: "Messaging", href: "/influencer/chat", icon: { stroke: Pika.ChatIcon, solid: Pika.ChatSolidIcon } },
+        { name: "Profile", href: "/influencer/profile", icon: { stroke: Pika.UserCircleIcon, solid: Pika.UserCircleSolidIcon } },
+      ];
+    }
+    // admin
+    return [
+      { name: "Dashboard", href: "/admin/dashboard", icon: { stroke: Pika.GridDashboardCircleIcon, solid: Pika.GridDashboardCircleSolidIcon } },
+      { name: "Profiles", href: "/admin/profiles", icon: { stroke: Pika.UserCircleIcon, solid: Pika.UserCircleSolidIcon } },
+      { name: "Campaign Images", href: "/admin/campaign-images", icon: { stroke: Pika.PhotoImageIcon, solid: Pika.PhotoImageSolidIcon } },
+      { name: "Arena Banners", href: "/admin/arena-images", icon: { stroke: Pika.TrophyIcon, solid: Pika.TrophySolidIcon } },
+      { name: "Trending Songs", href: "/admin/trending-songs", icon: { stroke: Pika.MusicBeamNoteIcon, solid: Pika.MusicBeamNoteSolidIcon } },
+      { name: "Promo Banners", href: "/admin/banners", icon: { stroke: Pika.FlagIcon, solid: Pika.FlagSolidIcon } },
+      { name: "Notifications", href: "/admin/notifications", icon: { stroke: Pika.NotificationBellOnIcon, solid: Pika.NotificationBellOnSolidIcon } },
+      { name: "Messaging", href: "/admin/chat", icon: { stroke: Pika.ChatIcon, solid: Pika.ChatSolidIcon } },
+      { name: "Settings", href: "/admin/settings", icon: { stroke: Pika.FilterHorizontalIcon, solid: Pika.FilterHorizontalSolidIcon } },
+    ];
   };
 
   const currentNavItems = getRoleNavItems();
+
+  // Admins have no profile page; their account lives under Settings.
+  const accountHref = user.role === "admin" ? "/admin/settings" : `/${user.role}/profile`;
+
+  const handleLogout = async () => {
+    setShowProfileMenu(false);
+    try { await api("/auth/logout", { method: "POST" }); } catch (_) { }
+    useAuthStore.getState().logout();
+    router.push("/authentication");
+  };
+
+  // Close the profile menu on an outside click or Escape.
+  useEffect(() => {
+    if (!showProfileMenu) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!profileMenuRef.current?.contains(e.target as Node)) setShowProfileMenu(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setShowProfileMenu(false); };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [showProfileMenu]);
+
+  // Close it when the route changes.
+  useEffect(() => { setShowProfileMenu(false); }, [pathname]);
 
   // Redirect logic in useEffect to prevent rendering side-effects
   useEffect(() => {
@@ -284,21 +274,30 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
 
   return (
     <>
-      <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+      <div className={`flex h-screen overflow-hidden ${isAdmin ? "bg-white" : "bg-slate-50"} text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200`}>
 
         {/* Background Gradients */}
-        <div className="fixed top-0 left-1/4 w-[450px] h-[450px] bg-indigo-600/5 rounded-full blur-[120px] pointer-events-none z-0"></div>
-        <div className="fixed bottom-0 right-1/4 w-[450px] h-[450px] bg-purple-600/5 rounded-full blur-[120px] pointer-events-none z-0"></div>
+        {!isAdmin && (
+          <>
+            <div className="fixed top-0 left-1/4 w-[450px] h-[450px] bg-indigo-600/5 rounded-full blur-[120px] pointer-events-none z-0"></div>
+            <div className="fixed bottom-0 right-1/4 w-[450px] h-[450px] bg-purple-600/5 rounded-full blur-[120px] pointer-events-none z-0"></div>
+          </>
+        )}
 
         {/* Sidebar Nav */}
-        <aside className={`hidden md:flex ${isCollapsed ? "w-20" : "w-64"} transition-all duration-300 border-r border-slate-200/80 dark:border-slate-800/60 bg-white/70 dark:bg-slate-900/35 backdrop-blur-xl shrink-0 h-full p-4 flex-col justify-between z-20`}>
+        <aside className={`hidden md:flex ${isCollapsed ? "w-20" : "w-64"} transition-all duration-300 border-r border-slate-200/80 dark:border-slate-800/60 ${isAdmin ? "bg-white" : "bg-white/70"} dark:bg-slate-900/35 backdrop-blur-xl shrink-0 h-full p-4 flex-col justify-between z-20`}>
           <div>
             <div className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3 px-2"} mb-8 relative`}>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-[#3F030B] to-[#7E1523] text-white font-bold text-xl shadow-lg shadow-[#3F030B]/25">
-                R
-              </span>
+              <Image
+                src="/logo/richyreach-logo.png"
+                alt="RichyReach"
+                width={40}
+                height={40}
+                priority
+                className="h-10 w-10 shrink-0 object-contain"
+              />
               {!isCollapsed && (
-                <span className="text-xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[#3F030B] via-[#7E1523] to-slate-800 dark:from-white dark:to-slate-300 font-serif-brand truncate">
+                <span className={`text-xl font-bold tracking-tight font-serif-brand truncate ${isAdmin ? "text-[#111111]" : "bg-clip-text text-transparent bg-gradient-to-r from-[#3F030B] via-[#7E1523] to-slate-800 dark:from-white dark:to-slate-300"}`}>
                   Richy Reach
                 </span>
               )}
@@ -313,11 +312,11 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
                     href={item.href}
                     title={isCollapsed ? item.name : undefined}
                     className={`flex items-center ${isCollapsed ? "justify-center px-0" : "gap-3 px-3.5"} py-2.5 rounded-xl text-sm font-medium transition-all ${isActive
-                      ? "bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary border-l-2 border-primary shadow-sm"
+                      ? "bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary shadow-sm"
                       : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/40 hover:text-slate-900 dark:hover:text-slate-200"
                       }`}
                   >
-                    <item.icon />
+                    <PikaIcon icon={isActive ? item.icon.solid : item.icon.stroke} />
                     {!isCollapsed && <span className="truncate">{item.name}</span>}
                   </Link>
                 );
@@ -325,14 +324,76 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
             </nav>
           </div>
 
-          <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="mt-auto p-2 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-          >
-            <svg className={`w-5 h-5 transition-transform duration-300 ${isCollapsed ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
-            </svg>
-          </button>
+          <div className="mt-auto space-y-2">
+            {/* Profile menu */}
+            <div ref={profileMenuRef} className="relative">
+              {showProfileMenu && (
+                <div
+                  role="menu"
+                  className={`absolute bottom-full mb-2 ${isCollapsed ? "left-0 w-56" : "left-0 right-0"} rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl p-1.5 z-50`}
+                >
+                  {isCollapsed && (
+                    <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{user.name || "Account"}</p>
+                      <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                    </div>
+                  )}
+                  <Link
+                    href={accountHref}
+                    role="menuitem"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-primary/10 hover:text-primary transition-colors"
+                  >
+                    <PikaIcon icon={user.role === "admin" ? Pika.FilterHorizontalIcon : Pika.UserCircleIcon} size={18} />
+                    {user.role === "admin" ? "Settings" : "Profile"}
+                  </Link>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                  >
+                    <PikaIcon icon={Pika.LogOutRightIcon} size={18} />
+                    Log out
+                  </button>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowProfileMenu((v) => !v)}
+                aria-haspopup="menu"
+                aria-expanded={showProfileMenu}
+                title={isCollapsed ? user.name || "Account" : undefined}
+                className={`w-full flex items-center ${isCollapsed ? "justify-center p-1.5" : "gap-3 p-2"} rounded-xl border border-transparent hover:border-slate-200 dark:hover:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/40 transition-colors cursor-pointer text-left`}
+              >
+                {user.avatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- dicebear SVG avatars
+                  <img src={user.avatar} alt="" className="h-9 w-9 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 object-cover" />
+                ) : (
+                  <span className="h-9 w-9 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
+                    {(user.name || user.email || "?").charAt(0).toUpperCase()}
+                  </span>
+                )}
+                {!isCollapsed && (
+                  <>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{user.name || "Account"}</span>
+                      <span className="block text-xs text-slate-500 truncate">{user.email}</span>
+                    </span>
+                    <PikaIcon icon={Pika.ChevronUpIcon} size={16} className={`shrink-0 text-slate-400 transition-transform ${showProfileMenu ? "" : "rotate-180"}`} />
+                  </>
+                )}
+              </button>
+            </div>
+
+            <button
+              onClick={() => setIsCollapsed(!isCollapsed)}
+              className="w-full p-2 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              <svg className={`w-5 h-5 transition-transform duration-300 ${isCollapsed ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+              </svg>
+            </button>
+          </div>
         </aside>
 
         {/* Content Shell */}
@@ -420,7 +481,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
                 <>
                   {/* Active Indicator Background */}
                   <div
-                    className="absolute h-[85%] top-[7.5%] rounded-full bg-gradient-to-tr from-[#3F030B] to-[#7E1523] dark:from-primary dark:to-primary-foreground transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] z-0"
+                    className={`absolute h-[85%] top-[7.5%] rounded-full ${isAdmin ? "bg-[#111111]" : "bg-gradient-to-tr from-[#3F030B] to-[#7E1523] dark:from-primary dark:to-primary-foreground"} transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] z-0`}
                     style={{
                       width: `calc((100% - 16px) / ${filteredItems.length} - 8px)`,
                       left: activeIndex >= 0 ? `calc(8px + ((100% - 16px) / ${filteredItems.length}) * ${activeIndex} + 4px)` : '-100%',
@@ -440,7 +501,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
                           }`}
                       >
                         <div className={`p-1 transition-transform duration-300 ${isActive ? "-translate-y-1 drop-shadow-md" : "translate-y-1"}`}>
-                          <item.icon />
+                          <PikaIcon icon={isActive ? item.icon.solid : item.icon.stroke} />
                         </div>
                         <span className={`transition-all duration-300 text-[9px] leading-none whitespace-nowrap truncate w-full text-center px-1 ${isActive ? "opacity-100 translate-y-0 drop-shadow-md" : "opacity-0 translate-y-2 absolute bottom-1"}`}>
                           {item.name}

@@ -231,3 +231,57 @@ h6,
 		transform: translateY(-2px);
 	}
 }
+/* Admin panel: white ground, black for actions and text, cream for surfaces.
+   LayoutShell puts .theme-admin on <body> for admins, so dialogs portalled to
+   <body> pick it up too. */
+.theme-admin {
+	--background: #ffffff;
+	--foreground: #111111;
+	--card: #ffffff;
+	--card-foreground: #111111;
+	--popover: #ffffff;
+	--popover-foreground: #111111;
+	--primary: #111111;
+	--primary-foreground: #f4ece4;
+	--secondary: #f4ece4;
+	--secondary-foreground: #111111;
+	--muted: #f8f3ee;
+	--muted-foreground: #6b6460;
+	--accent: #f4ece4;
+	--accent-foreground: #111111;
+	--border: #ebe0d6;
+	--input: #e3d5c9;
+	--ring: rgb(17 17 17 / 20%);
+	--sidebar: #ffffff;
+	--sidebar-foreground: #111111;
+	--sidebar-primary: #111111;
+	--sidebar-primary-foreground: #f4ece4;
+	--sidebar-accent: #f4ece4;
+	--sidebar-accent-foreground: #111111;
+	--sidebar-border: #ebe0d6;
+	--sidebar-ring: rgb(17 17 17 / 20%);
+	color-scheme: light;
+}
+
+/* Faint black tints read as grey on white; make the admin's tinted surfaces cream. */
+.theme-admin .bg-primary\/5 { background-color: #faf6f1; }
+.theme-admin .bg-primary\/10 { background-color: #f4ece4; }
+.theme-admin .bg-primary\/20 { background-color: #e8d8cc; }
+.theme-admin .hover\:bg-primary\/20:hover { background-color: #e8d8cc; }
+.theme-admin .border-primary\/10,
+.theme-admin .border-primary\/15 { border-color: #ece1d6; }
+.theme-admin .border-primary\/20 { border-color: #e3d4c6; }
+
+.theme-admin .btn-glass-purple,
+.theme-admin .btn-glass-primary {
+	background: #111111;
+	border: 1px solid #111111;
+	color: #f4ece4;
+	box-shadow: 0 6px 18px rgb(17 17 17 / 18%);
+}
+
+.theme-admin .btn-glass-purple:hover,
+.theme-admin .btn-glass-primary:hover {
+	background: #2a2a2a;
+	box-shadow: 0 10px 24px rgb(17 17 17 / 24%);
+}
