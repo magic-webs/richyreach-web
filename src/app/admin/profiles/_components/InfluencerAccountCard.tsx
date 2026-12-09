@@ -2,12 +2,15 @@ import React, { useState } from "react";
 import { StatusBadge } from "./StatusBadge";
 import { WalletCredit } from "./WalletCredit";
 import { SubmittedAt } from "./SubmittedAt";
+import { ServicesModal } from "./ServicesModal";
+import { Button } from "@/components/ui/button";
 
 export function InfluencerAccountCard({ account, onVerify, onEdit, onCredit }: { account: any; onVerify: (id: string, type: "influencer" | "brand", action: "approve" | "reject", note?: string) => void; onEdit: (account: any, type: "influencer") => void; onCredit: (accountId: string, accountType: "influencer" | "brand", coins: number, note?: string) => Promise<void>; }) {
   const [note, setNote] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [acting, setActing] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
 
   function fmtFollowers(n: number) {
     return n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
@@ -76,13 +79,38 @@ export function InfluencerAccountCard({ account, onVerify, onEdit, onCredit }: {
           { label: "Engagement", val: `${(account.engagementRate || 0).toFixed(1)}%` },
           { label: "Avg Views", val: fmtFollowers(account.avgViews || 0) },
           { label: "Services", val: account.services?.length ? account.services.map((s: any) => s.name).join(", ") : "None" },
-        ].map((m) => (
-          <div key={m.label} className="bg-primary/5 border border-primary/10 rounded-xl p-2.5">
-            <p className="text-[10px] uppercase font-bold text-primary/60 tracking-wider">{m.label}</p>
-            <p className={`font-black text-foreground mt-0.5 ${m.label === 'Services' ? 'text-xs truncate' : 'text-base'}`} title={m.label === 'Services' ? m.val : undefined}>{m.val}</p>
-          </div>
-        ))}
+        ].map((m) =>
+          m.label === "Services" ? (
+            <Button
+              key={m.label}
+              variant="outline"
+              onClick={() => setServicesOpen(true)}
+              className="h-auto min-w-0 flex-col gap-0.5 rounded-xl p-2.5 whitespace-normal"
+              title={`${m.val} — click to view all services`}
+            >
+              <span className="text-[10px] uppercase font-bold text-primary/60 tracking-wider">
+                {m.label}{account.services?.length ? ` (${account.services.length})` : ""}
+              </span>
+              <span className="w-full font-black text-foreground text-xs truncate">{m.val}</span>
+              {account.services?.length > 0 && (
+                <span className="text-[10px] text-primary font-semibold">View all ▸</span>
+              )}
+            </Button>
+          ) : (
+            <div key={m.label} className="bg-primary/5 border border-primary/10 rounded-xl p-2.5">
+              <p className="text-[10px] uppercase font-bold text-primary/60 tracking-wider">{m.label}</p>
+              <p className="font-black text-foreground mt-0.5 text-base">{m.val}</p>
+            </div>
+          )
+        )}
       </div>
+
+      <ServicesModal
+        open={servicesOpen}
+        onOpenChange={setServicesOpen}
+        handle={account.instagramHandle}
+        services={account.services ?? []}
+      />
 
       {expanded && (
         <div className="space-y-3 pt-1 border-t border-primary/10">
