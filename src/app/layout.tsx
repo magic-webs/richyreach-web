@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat, Cormorant_Garamond } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
 import LayoutShell from "./layout-shell";
@@ -7,13 +7,14 @@ import { Toaster } from "@/components/ui/sonner";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallBanner from "@/components/PwaInstallBanner";
 
-const montserrat = Montserrat({
+// Same typeface as richyreach.com
+const inter = Inter({
 	variable: "--font-sans",
 	subsets: ["latin"],
 });
 
 export const viewport: Viewport = {
-	themeColor: "#7E1523",
+	themeColor: "#3f030b",
 	width: "device-width",
 	initialScale: 1,
 	maximumScale: 1,
@@ -40,7 +41,7 @@ export default function RootLayout({
 				<link rel="icon" href="/favicon.png" type="image/png" />
 				<link rel="apple-touch-icon" href="/icon-192x192.png" />
 			</head>
-			<body className={`${montserrat.variable} ${montserrat.className} antialiased bg-background text-foreground`}>
+			<body className={`${inter.variable} ${inter.className} antialiased bg-background text-foreground`}>
 				<Providers>
 					<PwaRegister />
 					<PwaInstallBanner />

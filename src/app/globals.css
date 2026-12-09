@@ -4,13 +4,57 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Brand palette from richyreach.com (richyreach-landing-page/app/globals.css) */
+@theme {
+	--color-oxblood: #3f030b;
+	--color-oxblood-deep: #2a0207;
+	--color-brand-rose: #b46a74;
+	--color-brand-rose-deep: #8d4750;
+	--color-brand-rose-soft: #d8a7ad;
+	--color-cream: #e8d8cc;
+	--color-cream-lite: #f4ece4;
+	--color-cream-dark: #dcc7b8;
+	--color-brand-green: #2a7a5a;
+	--color-ink: #1d1517;
+	--color-faint: #a89fa0;
+	--color-paper: #ffffff;
+	--color-sand: #f6f3f0;
+	--color-line: #ebe5e1;
+
+	/* The app is built on Tailwind's slate and rose. Re-tone them to the site's warm
+	   neutrals and dusty rose so every existing class follows the brand. */
+	--color-slate-50: #faf8f6;
+	--color-slate-100: #f6f3f0;
+	--color-slate-200: #ebe5e1;
+	--color-slate-300: #dcd3ce;
+	--color-slate-400: #a89fa0;
+	--color-slate-500: #7b7072;
+	--color-slate-600: #5f5557;
+	--color-slate-700: #463d3f;
+	--color-slate-800: #2f2729;
+	--color-slate-900: #1d1517;
+	--color-slate-950: #120c0d;
+
+	--color-rose-50: #fbf4f5;
+	--color-rose-100: #f5e6e8;
+	--color-rose-200: #ecd0d4;
+	--color-rose-300: #d8a7ad;
+	--color-rose-400: #c98a92;
+	--color-rose-500: #b46a74;
+	--color-rose-600: #8d4750;
+	--color-rose-700: #6f323b;
+	--color-rose-800: #521f27;
+	--color-rose-900: #3f030b;
+	--color-rose-950: #2a0207;
+}
+
 @theme inline {
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--font-sans: var(--font-sans);
-	--font-serif: var(--font-serif);
+	--font-serif: var(--font-sans);
 	--font-mono: var(--font-geist-mono);
-	--font-heading: var(--font-serif);
+	--font-heading: var(--font-sans);
 	--color-sidebar-ring: var(--sidebar-ring);
 	--color-sidebar-border: var(--sidebar-border);
 	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -50,77 +94,77 @@
 }
 
 :root {
-	--background: oklch(1 0 0);
-	--foreground: oklch(0.12 0.02 20);
-	--card: oklch(1 0 0);
-	--card-foreground: oklch(0.12 0.02 20);
-	--popover: oklch(1 0 0);
-	--popover-foreground: oklch(0.12 0.02 20);
-	--primary: oklch(0.22 0.07 19);
-	/* Hex #3F030B (Deep Burgundy) */
-	--primary-foreground: oklch(0.98 0.01 20);
-	--secondary: oklch(0.97 0.01 20);
-	--secondary-foreground: oklch(0.22 0.07 19);
-	--muted: oklch(0.97 0.01 20);
-	--muted-foreground: oklch(0.45 0.02 20);
-	--accent: oklch(0.96 0.02 20);
-	--accent-foreground: oklch(0.22 0.07 19);
-	--destructive: oklch(0.577 0.245 27.325);
-	--border: oklch(0.922 0 0);
-	--input: oklch(0.922 0 0);
-	--ring: oklch(0.22 0.07 19 / 20%);
-	--chart-1: oklch(0.87 0 0);
-	--chart-2: oklch(0.556 0 0);
-	--chart-3: oklch(0.439 0 0);
-	--chart-4: oklch(0.371 0 0);
-	--chart-5: oklch(0.269 0 0);
+	--background: #ffffff;
+	--foreground: #1d1517;
+	--card: #ffffff;
+	--card-foreground: #1d1517;
+	--popover: #ffffff;
+	--popover-foreground: #1d1517;
+	--primary: #3f030b;
+	/* Oxblood, the richyreach.com brand colour */
+	--primary-foreground: #f4ece4;
+	--secondary: #f6f3f0;
+	--secondary-foreground: #3f030b;
+	--muted: #f6f3f0;
+	--muted-foreground: #7b7072;
+	--accent: #f4ece4;
+	--accent-foreground: #3f030b;
+	--destructive: #b42318;
+	--border: #ebe5e1;
+	--input: #ebe5e1;
+	--ring: rgb(63 3 11 / 20%);
+	--chart-1: #3f030b;
+	--chart-2: #b46a74;
+	--chart-3: #d8a7ad;
+	--chart-4: #2a7a5a;
+	--chart-5: #dcc7b8;
 	--radius: 0.625rem;
-	--sidebar: oklch(0.985 0 0);
-	--sidebar-foreground: oklch(0.12 0.02 20);
-	--sidebar-primary: oklch(0.22 0.07 19);
-	--sidebar-primary-foreground: oklch(0.98 0.01 20);
-	--sidebar-accent: oklch(0.97 0.01 20);
-	--sidebar-accent-foreground: oklch(0.22 0.07 19);
-	--sidebar-border: oklch(0.922 0 0);
-	--sidebar-ring: oklch(0.22 0.07 19 / 20%);
+	--sidebar: #ffffff;
+	--sidebar-foreground: #1d1517;
+	--sidebar-primary: #3f030b;
+	--sidebar-primary-foreground: #f4ece4;
+	--sidebar-accent: #f6f3f0;
+	--sidebar-accent-foreground: #3f030b;
+	--sidebar-border: #ebe5e1;
+	--sidebar-ring: rgb(63 3 11 / 20%);
 }
 
 .dark {
-	--background: oklch(0.10 0.01 20);
-	--foreground: oklch(0.985 0 0);
-	--card: oklch(0.13 0.015 20);
-	--card-foreground: oklch(0.985 0 0);
-	--popover: oklch(0.13 0.015 20);
-	--popover-foreground: oklch(0.985 0 0);
-	--primary: oklch(0.55 0.17 18);
-	/* Sophisticated lighter burgundy-rose for dark contrast */
-	--primary-foreground: oklch(0.985 0 0);
-	--secondary: oklch(0.18 0.01 20);
-	--secondary-foreground: oklch(0.985 0 0);
-	--muted: oklch(0.18 0.01 20);
-	--muted-foreground: oklch(0.708 0 0);
-	--accent: oklch(0.18 0.01 20);
-	--accent-foreground: oklch(0.985 0 0);
-	--destructive: oklch(0.704 0.191 22.216);
-	--border: oklch(1 0 0 / 8%);
-	--input: oklch(1 0 0 / 12%);
-	--ring: oklch(0.55 0.17 18 / 25%);
-	--chart-1: oklch(0.87 0 0);
-	--chart-2: oklch(0.556 0 0);
-	--chart-3: oklch(0.439 0 0);
-	--chart-4: oklch(0.371 0 0);
-	--chart-5: oklch(0.269 0 0);
-	--sidebar: oklch(0.13 0.015 20);
-	--sidebar-foreground: oklch(0.985 0 0);
-	--sidebar-primary: oklch(0.55 0.17 18);
-	--sidebar-primary-foreground: oklch(0.985 0 0);
-	--sidebar-accent: oklch(0.18 0.01 20);
-	--sidebar-accent-foreground: oklch(0.985 0 0);
-	--sidebar-border: oklch(1 0 0 / 8%);
-	--sidebar-ring: oklch(0.55 0.17 18 / 25%);
+	--background: #120c0d;
+	--foreground: #f4ece4;
+	--card: #1d1517;
+	--card-foreground: #f4ece4;
+	--popover: #1d1517;
+	--popover-foreground: #f4ece4;
+	--primary: #d8a7ad;
+	/* Soft rose reads on the dark ground where oxblood would disappear */
+	--primary-foreground: #2a0207;
+	--secondary: #2f2729;
+	--secondary-foreground: #f4ece4;
+	--muted: #2f2729;
+	--muted-foreground: #a89fa0;
+	--accent: #2f2729;
+	--accent-foreground: #f4ece4;
+	--destructive: #f97066;
+	--border: rgb(244 236 228 / 10%);
+	--input: rgb(244 236 228 / 14%);
+	--ring: rgb(216 167 173 / 30%);
+	--chart-1: #d8a7ad;
+	--chart-2: #b46a74;
+	--chart-3: #e8d8cc;
+	--chart-4: #4fae87;
+	--chart-5: #8d4750;
+	--sidebar: #1d1517;
+	--sidebar-foreground: #f4ece4;
+	--sidebar-primary: #d8a7ad;
+	--sidebar-primary-foreground: #2a0207;
+	--sidebar-accent: #2f2729;
+	--sidebar-accent-foreground: #f4ece4;
+	--sidebar-border: rgb(244 236 228 / 10%);
+	--sidebar-ring: rgb(216 167 173 / 30%);
 }
 
-/* Force elegant serif fonts on headings */
+/* Headings in the site's type: Inter, tight tracking */
 h1,
 h2,
 h3,
@@ -128,7 +172,7 @@ h4,
 h5,
 h6,
 .font-serif-brand {
-	font-family: var(--font-serif), serif !important;
+	font-family: var(--font-sans), system-ui, sans-serif !important;
 	letter-spacing: -0.02em;
 }
 
@@ -160,16 +204,16 @@ h6,
 }
 
 @utility btn-glass-purple {
-	background: linear-gradient(135deg, rgba(126, 21, 35, 0.9), rgba(226, 63, 89, 0.8));
+	background: linear-gradient(135deg, rgba(63, 3, 11, 0.92), rgba(141, 71, 80, 0.88));
 	backdrop-filter: blur(16px);
 	-webkit-backdrop-filter: blur(16px);
-	border: 1px solid rgba(226, 63, 89, 0.5);
-	box-shadow: 0 8px 25px rgba(126, 21, 35, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+	border: 1px solid rgba(180, 106, 116, 0.45);
+	box-shadow: 0 8px 25px rgba(63, 3, 11, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 	transition: all 0.3s ease;
 
 	&:hover {
-		background: linear-gradient(135deg, rgba(126, 21, 35, 1), rgba(226, 63, 89, 1));
-		box-shadow: 0 12px 35px rgba(126, 21, 35, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+		background: linear-gradient(135deg, rgba(63, 3, 11, 1), rgba(141, 71, 80, 1));
+		box-shadow: 0 12px 35px rgba(63, 3, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 		transform: translateY(-2px);
 	}
 }

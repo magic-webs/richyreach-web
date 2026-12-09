@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Premium Brand & Influencer Collaboration Platform",
     start_url: "/",
     display: "standalone",
-    background_color: "#0f172a",
-    theme_color: "#7E1523",
+    background_color: "#ffffff",
+    theme_color: "#3f030b",
     icons: [
       {
         src: "/icon-192x192.png",
