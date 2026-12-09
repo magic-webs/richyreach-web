@@ -7,6 +7,7 @@ export function InfluencerAccountCard({ account, onVerify, onEdit, onCredit }: {
   const [note, setNote] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [acting, setActing] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   function fmtFollowers(n: number) {
     return n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
@@ -16,9 +17,19 @@ export function InfluencerAccountCard({ account, onVerify, onEdit, onCredit }: {
     <div className="bg-primary/5 border border-primary/10 rounded-2xl p-5 space-y-4 hover:border-primary/30 transition-colors shadow-sm dark:shadow-none">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary/60 to-primary flex items-center justify-center text-primary-foreground text-sm font-black shadow-md shrink-0">
-            IG
-          </div>
+          {account.avatar && !avatarFailed ? (
+            <img
+              src={account.avatar}
+              alt={`@${account.instagramHandle}`}
+              referrerPolicy="no-referrer"
+              onError={() => setAvatarFailed(true)}
+              className="w-10 h-10 rounded-xl object-cover border border-primary/20 shrink-0 bg-primary/10"
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary/60 to-primary flex items-center justify-center text-primary-foreground text-sm font-black shadow-md shrink-0">
+              IG
+            </div>
+          )}
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <a 
