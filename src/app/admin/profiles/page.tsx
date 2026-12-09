@@ -13,6 +13,7 @@ export default function AdminProfilesPage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<"influencer" | "brand">("influencer");
   const [filterStatus, setFilterStatus] = useState<"pending" | "verified" | "rejected">("pending");
+  const [search, setSearch] = useState("");
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
 
   const [selectedAccount, setSelectedAccount] = useState<any>(null);
@@ -128,8 +129,15 @@ export default function AdminProfilesPage() {
     );
   }
 
-  const influencerList = data?.influencerAccounts || [];
-  const brandList = data?.brandAccounts || [];
+  const query = search.trim().toLowerCase();
+  const matches = (...fields: unknown[]) =>
+    !query || fields.some((f) => typeof f === "string" && f.toLowerCase().includes(query));
+  const influencerList = (data?.influencerAccounts || []).filter((a: any) =>
+    matches(a.instagramHandle, a.fullName, a.ownerName, a.ownerEmail)
+  );
+  const brandList = (data?.brandAccounts || []).filter((a: any) =>
+    matches(a.companyName, a.ownerName, a.ownerEmail)
+  );
 
   const tabs = [
     { id: "influencer" as const, label: `Influencer Accounts`, count: influencerList.length },
@@ -180,6 +188,20 @@ export default function AdminProfilesPage() {
         </div>
       )}
 
+      {/* Search */}
+      <div className="relative">
+        <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by name or email…"
+          className="w-full pl-11 pr-4 py-3 text-sm bg-background border border-primary/20 rounded-2xl text-foreground placeholder-primary/40 outline-none focus:border-primary/50"
+        />
+      </div>
+
       {/* Tabs */}
       <div className="flex gap-1 bg-primary/5 border border-primary/10 rounded-2xl p-1.5">
         {tabs.map((t) => (
@@ -204,7 +226,7 @@ export default function AdminProfilesPage() {
           {activeTab === "influencer" ? (
             influencerList.length === 0 ? (
               <div className="text-center py-16 text-primary/40 border border-dashed border-primary/20 rounded-2xl">
-                No {filterStatus} influencer accounts found.
+                {query ? `No ${filterStatus} influencer accounts match "${search.trim()}".` : `No ${filterStatus} influencer accounts found.`}
               </div>
             ) : (
               influencerList.map((acc: any) => (
@@ -214,7 +236,7 @@ export default function AdminProfilesPage() {
           ) : (
             brandList.length === 0 ? (
               <div className="text-center py-16 text-primary/40 border border-dashed border-primary/20 rounded-2xl">
-                No {filterStatus} brand accounts found.
+                {query ? `No ${filterStatus} brand accounts match "${search.trim()}".` : `No ${filterStatus} brand accounts found.`}
               </div>
             ) : (
               brandList.map((acc: any) => (
