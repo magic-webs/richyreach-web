@@ -92,6 +92,7 @@ export default function AdminProfilesPage() {
     onSuccess: (resData) => {
       showToast(`₹${(resData.coins / 100).toLocaleString("en-IN")} added · new balance ₹${(resData.balance / 100).toLocaleString("en-IN")}`);
       queryClient.invalidateQueries({ queryKey: ["admin-profiles"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-wallet-tx"] });
     },
     onError: (err: any) => {
       showToast(err?.message || "Network error", "error");
