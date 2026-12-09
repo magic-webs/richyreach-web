@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 // Route access configuration
 
-const PUBLIC_PATHS = ["/", "/authentication", "/calculators"];
+const PUBLIC_PATHS = ["/", "/authentication"];
 
 const ROLE_PATHS: Record<string, string[]> = {
   brand: ["/brand"],

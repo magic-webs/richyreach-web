@@ -33,8 +33,8 @@ export function Header({ isDark, mounted }: { isDark: boolean; mounted: boolean 
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-8">
-          {["#features", "#selector", "/calculators"].map((href, i) => {
-            const labels = ["Features", "Get Started", "Calculators"];
+          {["#features", "#selector"].map((href, i) => {
+            const labels = ["Features", "Get Started"];
             return (
               <a
                 key={href}
@@ -124,7 +124,7 @@ export function Header({ isDark, mounted }: { isDark: boolean; mounted: boolean 
             borderBottom: isDark ? "1px solid rgba(139,92,246,0.2)" : "1px solid rgba(139,92,246,0.15)",
           }}
         >
-          {[["#features", "Features"], ["#selector", "Get Started"], ["/calculators", "Calculators"]].map(([href, label]) => (
+          {[["#features", "Features"], ["#selector", "Get Started"]].map(([href, label]) => (
             <a
               key={href}
               href={href}

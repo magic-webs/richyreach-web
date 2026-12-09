@@ -181,29 +181,6 @@ export function HeroSection({ isDark }: { isDark: boolean }) {
               Get Started <ArrowRightIcon size={18} />
             </button>
           </a>
-          <Link href="/calculators" className="w-full sm:w-auto">
-            <button
-              className="w-full sm:w-auto px-8 py-4 rounded-2xl font-bold text-base cursor-pointer border-none flex items-center justify-center gap-2 transition-all duration-300"
-              style={{
-                background: isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.55)",
-                backdropFilter: "blur(16px)",
-                border: isDark ? "1px solid rgba(255,255,255,0.12)" : "1px solid rgba(139,92,246,0.3)",
-                color: isDark ? "#e2e8f0" : "#4c1d95",
-              }}
-              onMouseEnter={e => {
-                (e.currentTarget as HTMLElement).style.background = isDark ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.75)";
-                (e.currentTarget as HTMLElement).style.borderColor = "rgba(139,92,246,0.5)";
-                (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
-              }}
-              onMouseLeave={e => {
-                (e.currentTarget as HTMLElement).style.background = isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.55)";
-                (e.currentTarget as HTMLElement).style.borderColor = isDark ? "rgba(255,255,255,0.12)" : "rgba(139,92,246,0.3)";
-                (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-              }}
-            >
-              Open Calculators
-            </button>
-          </Link>
         </div>
       </div>
 

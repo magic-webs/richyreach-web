@@ -29,16 +29,6 @@ export function FeaturesSection({ isDark }: { isDark: boolean }) {
             style={{ color: isDark ? "rgba(148,163,184,0.85)" : "rgba(67,56,202,0.7)" }}>
             By moving influencer campaigns to smart digital contracts, we remove outreach overheads, reduce negotiations, and make payments completely transparent.
           </p>
-          <div className="pt-2">
-            <Link href="/calculators">
-              <span
-                className="inline-flex items-center gap-1.5 text-sm font-bold cursor-pointer transition-all duration-200 hover:gap-2.5"
-                style={{ color: isDark ? "#818cf8" : "#4f46e5" }}
-              >
-                Open Interactive Calculators <ArrowRightIcon size={14} />
-              </span>
-            </Link>
-          </div>
         </div>
 
         {/* Feature Cards Grid */}

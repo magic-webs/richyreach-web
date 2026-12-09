@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Image as ImageIcon, Music, Megaphone, Calculator, MessageSquare, Layers, Send, Bell } from "lucide-react";
+import { Image as ImageIcon, Music, Megaphone, MessageSquare, Layers, Send, Bell } from "lucide-react";
 
 export default function AdminDashboardPage() {
   const { user } = useAuth();
@@ -298,17 +298,6 @@ export default function AdminDashboardPage() {
                 <div className="mt-4">
                   <h3 className="font-bold text-xs text-slate-900 dark:text-white">Promo Banners</h3>
                   <p className="text-[10px] text-slate-400 mt-1">Manage marketing sliders</p>
-                </div>
-              </Link>
-
-              {/* Calculators */}
-              <Link href="/calculators" className="group flex flex-col justify-between p-4 rounded-2xl bg-slate-50/50 dark:bg-slate-950/20 border border-slate-100 dark:border-slate-900 hover:border-primary/50 dark:hover:border-primary/50 transition-all hover:scale-[1.03] shadow-sm">
-                <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 w-fit group-hover:scale-110 transition-transform">
-                  <Calculator size={20} />
-                </div>
-                <div className="mt-4">
-                  <h3 className="font-bold text-xs text-slate-900 dark:text-white">Calculators</h3>
-                  <p className="text-[10px] text-slate-400 mt-1">ROI & pricing metrics</p>
                 </div>
               </Link>
 
