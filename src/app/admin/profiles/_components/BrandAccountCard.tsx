@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StatusBadge } from "./StatusBadge";
 import { WalletCredit } from "./WalletCredit";
+import { SubmittedAt } from "./SubmittedAt";
 
 export function BrandAccountCard({ account, onVerify, onEdit, onCredit }: { account: any; onVerify: (id: string, type: "influencer" | "brand", action: "approve" | "reject", note?: string) => void; onEdit: (account: any, type: "brand") => void; onCredit: (accountId: string, accountType: "influencer" | "brand", coins: number, note?: string) => Promise<void>; }) {
   const [note, setNote] = useState("");
@@ -36,6 +37,7 @@ export function BrandAccountCard({ account, onVerify, onEdit, onCredit }: { acco
               <span className="font-semibold text-primary/90">{account.ownerName}</span>
               {" · "}{account.ownerEmail}
             </p>
+            <SubmittedAt value={account.createdAt} />
           </div>
         </div>
       </div>
