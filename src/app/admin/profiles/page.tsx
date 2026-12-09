@@ -6,7 +6,10 @@ import { useAuth } from "../../layout-shell";
 import { InfluencerAccountCard } from "./_components/InfluencerAccountCard";
 import { BrandAccountCard } from "./_components/BrandAccountCard";
 import { EditAccountModal } from "./_components/EditAccountModal";
+import { Pagination } from "./_components/Pagination";
 import { api } from "@/lib/api-client";
+
+const PAGE_SIZE = 10;
 
 export default function AdminProfilesPage() {
   const { user } = useAuth();
@@ -14,6 +17,7 @@ export default function AdminProfilesPage() {
   const [activeTab, setActiveTab] = useState<"influencer" | "brand">("influencer");
   const [filterStatus, setFilterStatus] = useState<"pending" | "verified" | "rejected">("pending");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
 
   const [selectedAccount, setSelectedAccount] = useState<any>(null);
@@ -140,9 +144,21 @@ export default function AdminProfilesPage() {
     matches(a.companyName, a.ownerName, a.ownerEmail)
   );
 
+  // Page through the active tab's list. Clamp, so approving the last card on the
+  // final page lands on the page before rather than an empty one.
+  const activeList = activeTab === "influencer" ? influencerList : brandList;
+  const pageCount = Math.max(1, Math.ceil(activeList.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageItems = activeList.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const goToPage = (next: number) => {
+    setPage(next);
+    window.scrollTo?.({ top: 0, behavior: "smooth" });
+    document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const tabs = [
-    { id: "influencer" as const, label: `Influencer Accounts`, count: influencerList.length },
-    { id: "brand" as const, label: `Brand Accounts`, count: brandList.length },
+    { id: "influencer" as const, label: `Influencers`, count: influencerList.length },
+    { id: "brand" as const, label: `Brands`, count: brandList.length },
   ];
 
   return (
@@ -154,67 +170,73 @@ export default function AdminProfilesPage() {
         </div>
       )}
 
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-extrabold text-foreground">Profile Verification Queue</h1>
-        <p className="text-primary/60 text-sm mt-1">Review and verify submitted influencer & brand sub-accounts</p>
+      {/* Header: title, and which queue is showing */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-extrabold text-foreground">Profile Verification Queue</h1>
+          <p className="text-muted-foreground text-sm mt-1">Review and verify submitted influencer & brand sub-accounts</p>
+        </div>
+        <div role="tablist" aria-label="Status" className="flex gap-1 p-1 bg-primary/5 border border-primary/10 rounded-xl w-fit shrink-0">
+          {(["pending", "verified", "rejected"] as const).map((s) => (
+            <button
+              key={s}
+              role="tab"
+              aria-selected={filterStatus === s}
+              onClick={() => { setFilterStatus(s); setPage(1); }}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold capitalize transition-colors cursor-pointer ${filterStatus === s ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Status Filter */}
-      <div className="flex gap-2 p-1 bg-primary/5 border border-primary/10 rounded-2xl w-fit">
-        {(["pending", "verified", "rejected"] as const).map((s) => (
-          <button
-            key={s}
-            onClick={() => setFilterStatus(s)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${filterStatus === s ? "bg-primary text-primary-foreground shadow" : "text-primary/50 hover:text-primary"}`}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
-
-      {/* Summary counts */}
+      {/* Summary: one strip, three cells */}
       {data?.counts && (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-3 divide-x divide-primary/10 bg-primary/5 border border-primary/10 rounded-2xl">
           {[
-            { label: "Total", val: data.counts.total, color: "text-foreground" },
-            { label: "Influencer Accts", val: data.counts.influencer, color: "text-primary" },
-            { label: "Brand Accts", val: data.counts.brand, color: "text-primary/80" },
+            { label: `Total ${filterStatus}`, val: data.counts.total },
+            { label: "Influencer accounts", val: data.counts.influencer },
+            { label: "Brand accounts", val: data.counts.brand },
           ].map((m) => (
-            <div key={m.label} className="bg-primary/5 border border-primary/10 rounded-2xl p-4 text-center">
-              <p className="text-[10px] uppercase font-bold text-primary/60 tracking-wider">{m.label}</p>
-              <p className={`text-2xl font-black mt-1 ${m.color}`}>{m.val}</p>
+            <div key={m.label} className="px-5 py-4">
+              <p className="text-[11px] uppercase font-semibold text-muted-foreground tracking-wider truncate">{m.label}</p>
+              <p className="text-2xl font-black text-foreground mt-1 tabular-nums">{m.val}</p>
             </div>
           ))}
         </div>
       )}
 
-      {/* Search */}
-      <div className="relative">
-        <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-        </svg>
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by name or email…"
-          className="w-full pl-11 pr-4 py-3 text-sm bg-background border border-primary/20 rounded-2xl text-foreground placeholder-primary/40 outline-none focus:border-primary/50"
-        />
-      </div>
+      {/* Toolbar: account type on the left, search on the right */}
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div role="tablist" aria-label="Account type" className="flex gap-1 p-1 bg-primary/5 border border-primary/10 rounded-xl w-full md:w-fit">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={activeTab === t.id}
+              onClick={() => { setActiveTab(t.id); setPage(1); }}
+              className={`flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 ${activeTab === t.id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              {t.label}
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-black tabular-nums ${activeTab === t.id ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary/10 text-muted-foreground"}`}>{t.count}</span>
+            </button>
+          ))}
+        </div>
 
-      {/* Tabs */}
-      <div className="flex gap-1 bg-primary/5 border border-primary/10 rounded-2xl p-1.5">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setActiveTab(t.id)}
-            className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${activeTab === t.id ? "bg-primary text-primary-foreground shadow" : "text-primary/50 hover:text-primary"}`}
-          >
-            {t.label}
-            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${activeTab === t.id ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary/10 text-primary/50"}`}>{t.count}</span>
-          </button>
-        ))}
+        <div className="relative w-full md:max-w-sm">
+          <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            placeholder="Search by name or email…"
+            aria-label="Search profiles"
+            className="w-full pl-10 pr-4 py-2.5 text-sm bg-background border border-primary/20 rounded-xl text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50"
+          />
+        </div>
       </div>
 
       {/* List */}
@@ -230,7 +252,7 @@ export default function AdminProfilesPage() {
                 {query ? `No ${filterStatus} influencer accounts match "${search.trim()}".` : `No ${filterStatus} influencer accounts found.`}
               </div>
             ) : (
-              influencerList.map((acc: any) => (
+              pageItems.map((acc: any) => (
                 <InfluencerAccountCard key={acc.id} account={acc} onVerify={handleVerify} onEdit={handleEdit} onCredit={handleCredit} />
               ))
             )
@@ -240,11 +262,12 @@ export default function AdminProfilesPage() {
                 {query ? `No ${filterStatus} brand accounts match "${search.trim()}".` : `No ${filterStatus} brand accounts found.`}
               </div>
             ) : (
-              brandList.map((acc: any) => (
+              pageItems.map((acc: any) => (
                 <BrandAccountCard key={acc.id} account={acc} onVerify={handleVerify} onEdit={handleEdit} onCredit={handleCredit} />
               ))
             )
           )}
+          <Pagination page={currentPage} pageSize={PAGE_SIZE} total={activeList.length} onPageChange={goToPage} />
         </div>
       )}
 
