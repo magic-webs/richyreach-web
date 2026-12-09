@@ -5,9 +5,9 @@ import { StatusBadge } from "./StatusBadge";
 import { api } from "@/lib/api-client";
 
 /** Coins/paise to a rupee string, e.g. 180000 → "₹1,800". */
-const rupees = (coins?: number | null) => `₹${((coins ?? 0) / 100).toLocaleString("en-IN")}`;
+export const rupees = (coins?: number | null) => `₹${((coins ?? 0) / 100).toLocaleString("en-IN")}`;
 
-const fmtDate = (value?: string | number | null) => {
+export const fmtDate = (value?: string | number | null) => {
   if (!value) return "—";
   const d = new Date(value);
   return Number.isNaN(d.getTime())
@@ -84,8 +84,8 @@ function SubmissionRow({ s, status, links }: { s: any; status: string; links: Po
 }
 
 /** "View posts" toggle; fetches the creators' submissions the first time it opens. */
-function Submissions({ kind, id, count }: { kind: "campaigns" | "arenas"; id: string; count: number }) {
-  const [open, setOpen] = useState(false);
+export function Submissions({ kind, id, count, defaultOpen = false }: { kind: "campaigns" | "arenas"; id: string; count: number; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin-submissions", kind, id],
     queryFn: async () => {
@@ -148,6 +148,19 @@ function Submissions({ kind, id, count }: { kind: "campaigns" | "arenas"; id: st
   );
 }
 
+function DetailsLink({ href }: { href: string }) {
+  return (
+    <div className="pt-3 border-t border-primary/10 flex justify-end">
+      <Link
+        href={href}
+        className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-colors"
+      >
+        View full details →
+      </Link>
+    </div>
+  );
+}
+
 export function CampaignCard({ campaign: c }: { campaign: any }) {
   return (
     <div className="bg-primary/5 border border-primary/10 rounded-2xl p-5 space-y-4 hover:border-primary/30 transition-colors shadow-sm dark:shadow-none">
@@ -155,7 +168,7 @@ export function CampaignCard({ campaign: c }: { campaign: any }) {
         <Thumb src={c.imageUrl || c.brandLogo} alt={c.title} fallback={c.title?.[0]?.toUpperCase() || "C"} />
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <p className="font-bold text-foreground text-sm">{c.title}</p>
+            <Link href={`/admin/campaigns/${c.id}`} className="font-bold text-foreground text-sm hover:underline">{c.title}</Link>
             <StatusBadge status={c.status} />
           </div>
           <BrandLine id={c.brandProfileId} name={c.companyName} />
@@ -174,12 +187,12 @@ export function CampaignCard({ campaign: c }: { campaign: any }) {
         <Stat label="In escrow" value={rupees(c.escrowCoins)} />
       </div>
 
-      <Submissions kind="campaigns" id={c.id} count={c.applicationCount ?? 0} />
+      <DetailsLink href={`/admin/campaigns/${c.id}`} />
     </div>
   );
 }
 
-const ARENA_TYPE: Record<string, string> = { reel_reach: "Reel reach", google_review: "Google review", engagement: "Engagement" };
+export const ARENA_TYPE: Record<string, string> = { reel_reach: "Reel reach", google_review: "Google review", engagement: "Engagement" };
 
 export function ArenaCard({ arena: a }: { arena: any }) {
   return (
@@ -188,7 +201,7 @@ export function ArenaCard({ arena: a }: { arena: any }) {
         <Thumb src={a.bannerUrl || a.brandLogo} alt={a.title} fallback={a.title?.[0]?.toUpperCase() || "A"} />
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <p className="font-bold text-foreground text-sm">{a.title}</p>
+            <Link href={`/admin/arenas/${a.id}`} className="font-bold text-foreground text-sm hover:underline">{a.title}</Link>
             <StatusBadge status={a.status} />
             {a.pendingReviewCount > 0 && (
               <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground">
@@ -212,7 +225,7 @@ export function ArenaCard({ arena: a }: { arena: any }) {
         {a.businessName && <Stat label="Business" value={a.businessName} />}
       </div>
 
-      <Submissions kind="arenas" id={a.id} count={a.participantCount ?? 0} />
+      <DetailsLink href={`/admin/arenas/${a.id}`} />
     </div>
   );
 }
