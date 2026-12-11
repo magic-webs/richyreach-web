@@ -139,6 +139,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
       { name: "Arenas", href: "/admin/arenas", icon: I(Pika.CrownWinnerKingIcon, Pika.CrownWinnerKingSolidIcon), section: "Main" },
       { name: "Messaging", href: "/admin/chat", icon: I(Pika.ChatIcon, Pika.ChatSolidIcon), section: "Main" },
       { name: "Notifications", href: "/admin/notifications", icon: I(Pika.NotificationBellOnIcon, Pika.NotificationBellOnSolidIcon), section: "Main" },
+      { name: "Emails", href: "/admin/emails", icon: I(Pika.EnvelopeIcon, Pika.EnvelopeSolidIcon), section: "Main" },
       { name: "Campaign Images", href: "/admin/campaign-images", icon: I(Pika.PhotoImageIcon, Pika.PhotoImageSolidIcon), section: "Content" },
       { name: "Arena Banners", href: "/admin/arena-images", icon: I(Pika.TrophyIcon, Pika.TrophySolidIcon), section: "Content" },
       { name: "Trending Songs", href: "/admin/trending-songs", icon: I(Pika.MusicBeamNoteIcon, Pika.MusicBeamNoteSolidIcon), section: "Content" },
