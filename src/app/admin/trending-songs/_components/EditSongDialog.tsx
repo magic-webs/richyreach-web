@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -125,7 +126,7 @@ export function EditSongDialog({ song, onClose }: EditSongDialogProps) {
               <div className="w-14 h-14 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={song.imageUrl}
+                  src={imageUrl(song.imageUrl, { w: 56, h: 56, dpr: 2 })}
                   alt={song.title}
                   className="w-full h-full object-cover"
                 />

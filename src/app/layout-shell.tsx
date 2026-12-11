@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -457,7 +458,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
               >
                 {user.avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element -- dicebear SVG avatars
-                  <img src={user.avatar} alt="" className="h-11 w-11 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 object-cover" />
+                  <img src={imageUrl(user.avatar, { w: 44, h: 44, dpr: 2 })} alt="" className="h-11 w-11 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 object-cover" />
                 ) : (
                   <span className="h-11 w-11 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 flex items-center justify-center text-base font-semibold">
                     {(user.name || user.email || "?").charAt(0).toUpperCase()}

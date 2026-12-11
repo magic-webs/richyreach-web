@@ -6,7 +6,7 @@ import { useAuth } from "../../../layout-shell";
 import { api } from "@/lib/api-client";
 import { Trophy, Coins, Users, Search, Target, ArrowRight, Verified } from "lucide-react";
 import { toast } from "sonner";
-import Image from "next/image";
+import { MediaImage } from "@/components/media/MediaImage";
 import Link from "next/link";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -136,7 +136,7 @@ export default function ArenaLeaderboardPage() {
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-xl overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700">
               {arena.brandLogo ? (
-                <Image src={arena.brandLogo} alt="Logo" width={64} height={64} className="w-full h-full object-cover" />
+                <MediaImage src={arena.brandLogo} alt="Logo" width={64} height={64} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-slate-400 font-bold text-2xl">
                   {arena.brandName.charAt(0)}
@@ -248,7 +248,7 @@ export default function ArenaLeaderboardPage() {
                         <div className="flex items-center gap-4">
                           <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0 shadow-sm border border-slate-100 dark:border-slate-700">
                             {participant.avatar ? (
-                              <Image src={participant.avatar} alt="Avatar" width={40} height={40} className="w-full h-full object-cover" />
+                              <MediaImage src={participant.avatar} alt="Avatar" width={40} height={40} className="w-full h-full object-cover" />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center text-sm font-bold text-slate-500">
                                 {participant.name?.charAt(0)}

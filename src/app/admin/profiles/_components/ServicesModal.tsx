@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { VideoPlayer } from "@/components/media/VideoPlayer";
+import { imageUrl } from "@/lib/media";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 
 // tags / deliverables are free text from the app: either a JSON array or a comma/newline list.
@@ -36,16 +38,16 @@ function ServiceCard({ service: s }: { service: any }) {
     <Card className="flex-col sm:flex-row gap-0 py-0 overflow-hidden">
       <div className="sm:w-56 shrink-0 bg-black">
         {video ? (
-          <video
+          <VideoPlayer
             src={video}
-            poster={s.thumbnailUrl || undefined}
+            poster={imageUrl(s.thumbnailUrl, { w: 224, h: 398, dpr: 2 }) || undefined}
             controls
             preload="metadata"
             playsInline
             className="w-full h-full max-h-105 aspect-9/16 object-contain"
           />
         ) : s.thumbnailUrl ? (
-          <img src={s.thumbnailUrl} alt={s.name} className="w-full aspect-9/16 object-cover" />
+          <img src={imageUrl(s.thumbnailUrl, { w: 224, h: 398, dpr: 2 })} alt={s.name} className="w-full aspect-9/16 object-cover" />
         ) : (
           <div className="w-full aspect-9/16 flex items-center justify-center text-xs text-muted-foreground bg-muted">
             No video

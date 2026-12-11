@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -42,7 +43,7 @@ export function SongCard({ song, onEditClick }: SongCardProps) {
         <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-950 shrink-0 border border-slate-200/40 dark:border-slate-800/40 relative group">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={song.imageUrl}
+            src={imageUrl(song.imageUrl, { w: 48, h: 48, dpr: 2 })}
             alt={song.title}
             className="w-full h-full object-cover"
           />

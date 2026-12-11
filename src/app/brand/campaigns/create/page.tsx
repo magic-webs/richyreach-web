@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../../layout-shell";
 import Link from "next/link";
@@ -382,7 +383,7 @@ export default function CreateCampaignPage() {
                                 }`}
                               >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={tmpl.imageUrl} alt="Template" className="w-full h-full object-cover" />
+                                <img src={imageUrl(tmpl.imageUrl, { w: 480, h: 270 })} alt="Template" className="w-full h-full object-cover" />
                                 {active && (
                                   <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
                                     <span className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold shadow-md">✓</span>
@@ -469,7 +470,7 @@ export default function CreateCampaignPage() {
             {isArena && selectedBannerUrl && (
               <div className="w-full h-48 relative overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={selectedBannerUrl} alt="Banner Preview" className="w-full h-full object-cover" />
+                <img src={imageUrl(selectedBannerUrl, { w: 1200, h: 384 })} alt="Banner Preview" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
                 <span className="absolute bottom-4 left-6 text-xs font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/60 backdrop-blur-md text-white border border-white/10">
                   {category} Contest Banner

@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/media";
 import React, { useState } from "react";
 import { StatusBadge } from "./StatusBadge";
 import { WalletCredit } from "./WalletCredit";
@@ -22,7 +23,7 @@ export function InfluencerAccountCard({ account, onVerify, onEdit, onCredit }: {
         <div className="flex items-center gap-3">
           {account.avatar && !avatarFailed ? (
             <img
-              src={account.avatar}
+              src={imageUrl(account.avatar, { w: 40, h: 40, dpr: 2 })}
               alt={`@${account.instagramHandle}`}
               referrerPolicy="no-referrer"
               onError={() => setAvatarFailed(true)}

@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/media";
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -18,7 +19,7 @@ export const fmtDate = (value?: string | number | null) => {
 
 function Thumb({ src, alt, fallback }: { src?: string | null; alt: string; fallback: string }) {
   return src ? (
-    <img src={src} alt={alt} className="w-14 h-14 rounded-xl object-cover border border-primary/20 shrink-0" />
+    <img src={imageUrl(src, { w: 56, h: 56, dpr: 2 })} alt={alt} className="w-14 h-14 rounded-xl object-cover border border-primary/20 shrink-0" />
   ) : (
     <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary/80 to-primary flex items-center justify-center text-primary-foreground text-lg font-black shrink-0">
       {fallback}
@@ -54,7 +55,7 @@ function SubmissionRow({ s, status, links }: { s: any; status: string; links: Po
   return (
     <div className="flex flex-col sm:flex-row sm:items-center gap-3 py-3 border-t border-primary/10 first:border-t-0">
       <div className="flex items-center gap-3 min-w-0 flex-1">
-        <img src={s.avatar} alt="" className="w-8 h-8 rounded-full object-cover border border-primary/20 shrink-0" />
+        <img src={imageUrl(s.avatar, { w: 32, h: 32, dpr: 2 })} alt="" className="w-8 h-8 rounded-full object-cover border border-primary/20 shrink-0" />
         <div className="min-w-0">
           <p className="text-xs font-bold text-foreground truncate">{s.name || s.instagramHandle}</p>
           <p className="text-[11px] text-primary/60 truncate">@{s.igHandle || s.instagramHandle}</p>

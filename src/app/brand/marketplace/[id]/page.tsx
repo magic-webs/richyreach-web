@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../../layout-shell";
 import { api } from "@/lib/api-client";
@@ -166,7 +167,7 @@ export default function InfluencerProfilePage({ params }: { params: Promise<{ id
             <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[80px] pointer-events-none" />
             <div className="relative z-10 p-6 md:p-8 flex flex-col md:flex-row items-center md:items-start gap-6 text-center md:text-left">
               <div className="relative shrink-0">
-                <img src={influencer.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${influencer.name}`} alt={influencer.name} className="w-24 h-24 md:w-32 md:h-32 rounded-3xl border-4 border-white dark:border-slate-800 object-cover shadow-lg" />
+                <img src={imageUrl(influencer.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${influencer.name}`, { w: 128, h: 128, dpr: 2 })} alt={influencer.name} className="w-24 h-24 md:w-32 md:h-32 rounded-3xl border-4 border-white dark:border-slate-800 object-cover shadow-lg" />
                 {influencer.verified && <span className="absolute -bottom-2 -right-2 w-8 h-8 bg-primary rounded-full flex items-center justify-center border-4 border-white dark:border-slate-900"><svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg></span>}
               </div>
               <div className="flex-1 min-w-0">

@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useState } from "react";
 import { useAuth } from "../../layout-shell";
 import { api } from "@/lib/api-client";
@@ -70,7 +71,7 @@ function CreatorCard({
           <div className="flex items-center gap-3">
             <div className="relative">
               <img
-                src={inf.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${inf.name}`}
+                src={imageUrl(inf.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${inf.name}`, { w: 56, h: 56, dpr: 2 })}
                 alt={inf.name}
                 className="w-14 h-14 rounded-2xl border-2 border-slate-200 dark:border-slate-700 object-cover shadow-md"
               />

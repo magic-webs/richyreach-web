@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useState } from "react";
 import { useAuth } from "../../../layout-shell";
 import { api } from "@/lib/api-client";
@@ -132,7 +133,7 @@ export default function InfluencerCampaignDetailsPage({ params }: { params: Prom
           <div className="flex flex-col md:flex-row gap-6 justify-between items-start">
             <div className="flex items-start gap-4">
               <img
-                src={c.brandLogo || `https://api.dicebear.com/7.x/initials/svg?seed=${c.brandName}`}
+                src={imageUrl(c.brandLogo || `https://api.dicebear.com/7.x/initials/svg?seed=${c.brandName}`, { w: 64, h: 64, crop: "fit", dpr: 2 })}
                 alt={c.brandName}
                 className="w-16 h-16 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-1.5 object-contain"
               />

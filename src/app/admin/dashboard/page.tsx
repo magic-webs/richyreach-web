@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useRef, useState } from "react";
 import { useAuth } from "../../layout-shell";
 import Link from "next/link";
@@ -237,7 +238,7 @@ export default function AdminDashboardPage() {
                     {uploadImageMutation.isPending ? "Uploading..." : quickImageUrl ? "Change image" : "Add image"}
                   </Button>
                   {quickImageUrl && (
-                    <img src={quickImageUrl} alt="" className="h-8 w-8 rounded-lg object-cover border border-slate-200 dark:border-slate-800/60" />
+                    <img src={imageUrl(quickImageUrl, { w: 32, h: 32, dpr: 2 })} alt="" className="h-8 w-8 rounded-lg object-cover border border-slate-200 dark:border-slate-800/60" />
                   )}
                 </div>
                 <Button type="submit" size="sm" disabled={quickSendMutation.isPending || uploadImageMutation.isPending} className="gap-2">

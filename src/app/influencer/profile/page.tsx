@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../layout-shell";
@@ -221,7 +222,7 @@ export default function InfluencerProfilePage() {
 
         <div className="relative z-10 flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 w-full md:w-auto text-center sm:text-left">
-            <img src={user.avatar} alt={user.name} className="w-16 h-16 sm:w-16 sm:h-16 rounded-2xl border-2 border-primary/30 bg-slate-100 dark:bg-slate-800 object-cover shadow-lg mx-auto sm:mx-0" />
+            <img src={imageUrl(user.avatar, { w: 64, h: 64, dpr: 2 })} alt={user.name} className="w-16 h-16 sm:w-16 sm:h-16 rounded-2xl border-2 border-primary/30 bg-slate-100 dark:bg-slate-800 object-cover shadow-lg mx-auto sm:mx-0" />
             <div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Welcome, {user.name}</h1>
               <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-0.5">Creator Dashboard</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useState } from "react";
 import { useAuth } from "../../../layout-shell";
 import { api } from "@/lib/api-client";
@@ -296,7 +297,7 @@ export default function CampaignDetailsPage({ params }: { params: Promise<{ id: 
                   {applications.map((app: any) => (
                     <div key={app.id} className="p-5 rounded-2xl bg-white dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-primary/40 transition-colors shadow-sm">
                       <div className="flex items-center gap-4">
-                        <img src={app.avatar} alt={app.name} className="w-14 h-14 rounded-full object-cover border border-slate-200 dark:border-slate-800" />
+                        <img src={imageUrl(app.avatar, { w: 56, h: 56, dpr: 2 })} alt={app.name} className="w-14 h-14 rounded-full object-cover border border-slate-200 dark:border-slate-800" />
                         <div>
                           <p className="font-bold text-slate-900 dark:text-white">{app.name}</p>
                           <p className="text-xs text-slate-500">@{app.instagramHandle}</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useEffect, useState, useRef } from "react";
 import { useAuth } from "../../layout-shell";
 import { api } from "@/lib/api-client";
@@ -215,7 +216,7 @@ export default function ChatPage() {
                     }`}
                 >
                   <img
-                    src={avatar}
+                    src={imageUrl(avatar, { w: 40, h: 40, crop: "fit", dpr: 2 })}
                     alt={title}
                     className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-0.5 object-contain"
                   />
@@ -259,11 +260,12 @@ export default function ChatPage() {
                 </svg>
               </button>
               <img
-                src={
+                src={imageUrl(
                   user.role === "influencer"
                     ? (selectedRoom.logo || `https://api.dicebear.com/7.x/initials/svg?seed=${selectedRoom.companyName}`)
-                    : (selectedRoom.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${selectedRoom.name}`)
-                }
+                    : (selectedRoom.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${selectedRoom.name}`),
+                  { w: 40, h: 40, crop: "fit", dpr: 2 },
+                )}
                 alt="Selected Chat Avatar"
                 className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-0.5 object-contain"
               />
@@ -301,7 +303,7 @@ export default function ChatPage() {
                     >
                       {!isMe && (
                         <img
-                          src={msg.senderAvatar || `https://api.dicebear.com/7.x/initials/svg?seed=${msg.senderName}`}
+                          src={imageUrl(msg.senderAvatar || `https://api.dicebear.com/7.x/initials/svg?seed=${msg.senderName}`, { w: 28, h: 28, dpr: 2 })}
                           alt={msg.senderName}
                           className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0 self-end mb-1"
                         />

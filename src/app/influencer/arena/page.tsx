@@ -1,10 +1,11 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../layout-shell";
 import { Trophy, Coins, Users, Search, Target, Rocket, ArrowRight } from "lucide-react";
 import { api } from "@/lib/api-client";
-import Image from "next/image";
+import { MediaImage } from "@/components/media/MediaImage";
 import Link from "next/link";
 
 export default function ArenaPage() {
@@ -90,7 +91,7 @@ export default function ArenaPage() {
                                 <div className="h-32 w-full relative bg-slate-100 dark:bg-slate-800 shrink-0">
                                     {arena.bannerUrl ? (
                                         // eslint-disable-next-line @next/next/no-img-element
-                                        <img src={arena.bannerUrl} alt={arena.title} className="w-full h-full object-cover" />
+                                        <img src={imageUrl(arena.bannerUrl, { w: 400, h: 128, dpr: 2 })} alt={arena.title} className="w-full h-full object-cover" />
                                     ) : (
                                         <div className="w-full h-full bg-gradient-to-br from-[#3F030B] to-[#7E1523]" />
                                     )}
@@ -101,7 +102,7 @@ export default function ArenaPage() {
                                     <div className="flex items-start gap-4 mb-4">
                                         <div className="w-12 h-12 bg-slate-100 dark:bg-slate-800 rounded-xl overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700">
                                             {arena.brandLogo ? (
-                                                <Image src={arena.brandLogo} alt="Logo" width={48} height={48} className="w-full h-full object-cover" />
+                                                <MediaImage src={arena.brandLogo} alt="Logo" width={48} height={48} className="w-full h-full object-cover" />
                                             ) : (
                                                 <div className="w-full h-full flex items-center justify-center text-slate-400 font-bold text-xl">
                                                     {arena.brandName.charAt(0)}

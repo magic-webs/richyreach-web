@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import {
   useEffect,
   useState,
@@ -480,7 +481,7 @@ export default function AdminChatPage() {
                     }`}
                 >
                   <img
-                    src={room.avatar}
+                    src={imageUrl(room.avatar, { w: 40, h: 40, crop: "fit", dpr: 2 })}
                     alt={room.name}
                     className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-0.5 object-contain"
                   />
@@ -524,7 +525,7 @@ export default function AdminChatPage() {
                 </svg>
               </button>
               <img
-                src={selectedRoom.avatar}
+                src={imageUrl(selectedRoom.avatar, { w: 40, h: 40, crop: "fit", dpr: 2 })}
                 alt="Selected Chat Avatar"
                 className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-0.5 object-contain"
               />
@@ -574,7 +575,7 @@ export default function AdminChatPage() {
                     >
                       {!isMe && (
                         <img
-                          src={msg.senderAvatar || `https://api.dicebear.com/7.x/initials/svg?seed=${msg.senderName}`}
+                          src={imageUrl(msg.senderAvatar || `https://api.dicebear.com/7.x/initials/svg?seed=${msg.senderName}`, { w: 28, h: 28, dpr: 2 })}
                           alt={msg.senderName}
                           className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0 self-end mb-1"
                         />
@@ -608,7 +609,7 @@ export default function AdminChatPage() {
               {partnerIsTyping && (
                 <div className="flex gap-3 max-w-[80%] mr-auto items-end">
                   <img
-                    src={selectedRoom.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${selectedRoom.name}`}
+                    src={imageUrl(selectedRoom.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${selectedRoom.name}`, { w: 28, h: 28, crop: "fit", dpr: 2 })}
                     alt="Partner typing avatar"
                     className="w-7 h-7 rounded-lg bg-white border border-slate-200 shrink-0 self-end mb-1 object-contain"
                   />
@@ -718,7 +719,7 @@ export default function AdminChatPage() {
                     onClick={() => handleStartNewChat(u.id)}
                   >
                     <div className="flex items-center gap-3 overflow-hidden">
-                      <img src={u.image || `https://api.dicebear.com/7.x/initials/svg?seed=${u.name}`} alt={u.name} className="w-8 h-8 rounded-lg bg-white" />
+                      <img src={imageUrl(u.image || `https://api.dicebear.com/7.x/initials/svg?seed=${u.name}`, { w: 32, h: 32, dpr: 2 })} alt={u.name} className="w-8 h-8 rounded-lg bg-white" />
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{u.name}</p>
                         <p className="text-[10px] text-slate-500 truncate">{u.email}</p>

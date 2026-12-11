@@ -10,6 +10,17 @@ const nextConfig: NextConfig = {
 				hostname: 'api.dicebear.com',
 				pathname: '/**',
 			},
+			// MagicFrame (self-hosted media). MediaImage resizes these through MagicFrame itself.
+			{
+				protocol: 'https',
+				hostname: 'frame.magicwebs.ai',
+				pathname: '/**',
+			},
+			{
+				protocol: 'https',
+				hostname: 'media.magicwebs.ai',
+				pathname: '/**',
+			},
 		],
 	},
 };

@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/media";
 import { useState } from "react";
 import { StatusBadge } from "./StatusBadge";
 import { WalletCredit } from "./WalletCredit";
@@ -22,7 +23,7 @@ export function BrandAccountCard({ account, onVerify, onEdit, onCredit }: { acco
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           {account.logo ? (
-            <img src={account.logo} alt={account.companyName} className="w-10 h-10 rounded-xl object-cover border border-primary/20 shrink-0" />
+            <img src={imageUrl(account.logo, { w: 40, h: 40, dpr: 2 })} alt={account.companyName} className="w-10 h-10 rounded-xl object-cover border border-primary/20 shrink-0" />
           ) : (
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/80 to-primary flex items-center justify-center text-primary-foreground text-sm font-black shadow-md shrink-0">
               {account.companyName?.[0]?.toUpperCase() || "B"}

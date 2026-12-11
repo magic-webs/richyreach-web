@@ -1,4 +1,5 @@
 import React from "react";
+import { imageUrl, videoPosterUrl } from "@/lib/media";
 
 interface PortfolioTabProps {
   profile: any;
@@ -21,7 +22,7 @@ export function PortfolioTab({ profile }: PortfolioTabProps) {
       {profile.portfolio.map((post: any) => (
         <div key={post.id} className="group relative overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/50 shadow-md hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
           <div className="aspect-square overflow-hidden">
-            <img src={post.mediaUrl} alt={post.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+            <img src={post.mediaType === "video" ? (videoPosterUrl(post.mediaUrl, { w: 300, h: 300, dpr: 2 }) ?? post.mediaUrl) : imageUrl(post.mediaUrl, { w: 300, h: 300, dpr: 2 })} alt={post.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
           </div>
           {post.mediaType === "video" && (
             <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 bg-black/60 backdrop-blur-md px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg flex items-center gap-1">

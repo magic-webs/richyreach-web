@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -123,7 +124,7 @@ export function EditImageDialog({ image, existingCategories, onClose }: EditImag
             <div className="mt-2 rounded-2xl overflow-hidden aspect-video bg-slate-100 dark:bg-slate-950 relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={image.imageUrl}
+                src={imageUrl(image.imageUrl, { w: 640, h: 360 })}
                 alt={image.category}
                 className="w-full h-full object-cover"
               />

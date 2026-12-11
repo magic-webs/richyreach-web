@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React from "react";
 import { Campaign } from "./types";
 import { BUDGET_LABEL, fmtBudget, timeAgo } from "./utils";
@@ -41,7 +42,7 @@ export function CampaignCard({
           {/* Brand row */}
           <div className="flex items-center gap-2.5 mb-3">
             <img
-              src={campaign.brandLogo || `https://api.dicebear.com/7.x/initials/svg?seed=${campaign.brandName}`}
+              src={imageUrl(campaign.brandLogo || `https://api.dicebear.com/7.x/initials/svg?seed=${campaign.brandName}`, { w: 36, h: 36, crop: "fit", dpr: 2 })}
               alt={campaign.brandName}
               className="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-1 object-contain"
             />

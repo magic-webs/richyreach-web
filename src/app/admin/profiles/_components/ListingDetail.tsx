@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../../layout-shell";
@@ -81,7 +82,7 @@ function Header({ item, image, backHref, backLabel, kind }: { item: any; image?:
     <>
       <Link href={backHref} className="inline-block text-sm text-muted-foreground hover:text-foreground">← {backLabel}</Link>
       {image && (
-        <img src={image} alt={item.title} className="w-full max-h-72 object-cover rounded-2xl border border-primary/10" />
+        <img src={imageUrl(image, { w: 1200, crop: "limit" })} alt={item.title} className="w-full max-h-72 object-cover rounded-2xl border border-primary/10" />
       )}
       <div className="space-y-2">
         <div className="flex items-center gap-3 flex-wrap">
@@ -89,7 +90,7 @@ function Header({ item, image, backHref, backLabel, kind }: { item: any; image?:
           <StatusBadge status={item.status} />
         </div>
         <div className="flex items-center gap-2 text-sm">
-          {item.brandLogo && <img src={item.brandLogo} alt="" className="w-6 h-6 rounded-md object-cover border border-primary/20" />}
+          {item.brandLogo && <img src={imageUrl(item.brandLogo, { w: 24, h: 24, dpr: 2 })} alt="" className="w-6 h-6 rounded-md object-cover border border-primary/20" />}
           <Link href={`/admin/profiles/brand/${item.brandProfileId}`} className="font-semibold text-primary hover:underline">
             {item.companyName}
           </Link>

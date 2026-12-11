@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl as mediaImageUrl } from "@/lib/media";
 import React, { useState } from "react";
 import { ChevronDown, Smartphone } from "lucide-react";
 
@@ -88,7 +89,7 @@ export function NotificationPreview({ title, body, imageUrl }: NotificationPrevi
             {imageUrl && platform === "android" && !expanded && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={imageUrl}
+                src={mediaImageUrl(imageUrl, { w: 44, h: 44, dpr: 2 })}
                 alt=""
                 className="w-11 h-11 rounded-md object-cover shrink-0 border border-slate-700"
               />
@@ -97,7 +98,7 @@ export function NotificationPreview({ title, body, imageUrl }: NotificationPrevi
 
           {imageUrl && platform === "android" && expanded && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={imageUrl} alt="" className="w-full max-h-56 object-cover border-t border-slate-700" />
+            <img src={mediaImageUrl(imageUrl, { w: 720, crop: "limit" })} alt="" className="w-full max-h-56 object-cover border-t border-slate-700" />
           )}
         </div>
       </div>

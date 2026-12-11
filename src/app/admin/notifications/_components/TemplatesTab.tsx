@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PencilLine, Send, Trash2 } from "lucide-react";
@@ -120,7 +121,7 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
                 {template.imageUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={template.imageUrl}
+                    src={imageUrl(template.imageUrl, { w: 56, h: 56, dpr: 2 })}
                     alt=""
                     className="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-slate-800"
                   />

@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../layout-shell";
@@ -267,7 +268,7 @@ export default function BrandProfilePage() {
           <div className="flex items-center gap-5">
             <div className="relative">
               <img
-                src={logo || `https://api.dicebear.com/7.x/initials/svg?seed=${companyName || "Brand"}`}
+                src={imageUrl(logo || `https://api.dicebear.com/7.x/initials/svg?seed=${companyName || "Brand"}`, { w: 80, h: 80, crop: "fit", dpr: 2 })}
                 alt={companyName || "Brand"}
                 className="w-20 h-20 rounded-2xl border-2 border-primary bg-white dark:bg-slate-800 p-1.5 object-contain shadow-lg"
               />
@@ -340,7 +341,7 @@ export default function BrandProfilePage() {
               {/* Brand identity card */}
               <div className="md:col-span-1 bg-white/80 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/60 rounded-3xl p-6 backdrop-blur-md shadow-lg dark:shadow-none space-y-5">
                 <div className="text-center">
-                  <img src={logo || `https://api.dicebear.com/7.x/initials/svg?seed=${companyName}`} alt="Brand" className="w-20 h-20 rounded-2xl mx-auto border border-slate-200 dark:border-slate-700 p-2 bg-white dark:bg-slate-800 object-contain shadow-md" />
+                  <img src={imageUrl(logo || `https://api.dicebear.com/7.x/initials/svg?seed=${companyName}`, { w: 80, h: 80, crop: "fit", dpr: 2 })} alt="Brand" className="w-20 h-20 rounded-2xl mx-auto border border-slate-200 dark:border-slate-700 p-2 bg-white dark:bg-slate-800 object-contain shadow-md" />
                   <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-3">{companyName}</h3>
                   <span className="inline-block text-[10px] font-bold text-primary dark:text-primary bg-primary px-2.5 py-0.5 mt-1.5 rounded-full border border-primary">{category}</span>
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-3 max-w-xs mx-auto">{description || "No description provided."}</p>
@@ -490,7 +491,7 @@ export default function BrandProfilePage() {
               {savedInfluencers.map((inf) => (
                 <div key={inf.savedId} className="bg-white/80 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/60 rounded-2xl p-5 backdrop-blur-md shadow-md dark:shadow-none space-y-3">
                   <div className="flex items-center gap-3">
-                    <img src={inf.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${inf.name}`} alt={inf.name} className="w-12 h-12 rounded-xl border border-slate-200 dark:border-slate-700" />
+                    <img src={imageUrl(inf.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${inf.name}`, { w: 48, h: 48, dpr: 2 })} alt={inf.name} className="w-12 h-12 rounded-xl border border-slate-200 dark:border-slate-700" />
                     <div>
                       <p className="font-bold text-slate-900 dark:text-white text-sm">{inf.name}</p>
                       <p className="text-[10px] text-primary font-semibold">@{inf.instagramHandle}</p>

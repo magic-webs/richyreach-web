@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/media";
 import React, { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, Copy, RefreshCw, Search, Trash2 } from "lucide-react";
@@ -194,7 +195,7 @@ export function HistoryTab({ onDuplicate }: HistoryTabProps) {
                     {row.imageUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={row.imageUrl}
+                        src={imageUrl(row.imageUrl, { w: 64, h: 64, dpr: 2 })}
                         alt=""
                         className="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-slate-800"
                       />
