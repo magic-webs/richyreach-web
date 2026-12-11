@@ -142,7 +142,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
       { name: "Campaign Images", href: "/admin/campaign-images", icon: I(Pika.PhotoImageIcon, Pika.PhotoImageSolidIcon), section: "Content" },
       { name: "Arena Banners", href: "/admin/arena-images", icon: I(Pika.TrophyIcon, Pika.TrophySolidIcon), section: "Content" },
       { name: "Trending Songs", href: "/admin/trending-songs", icon: I(Pika.MusicBeamNoteIcon, Pika.MusicBeamNoteSolidIcon), section: "Content" },
-      { name: "Promo Banners", href: "/admin/banners", icon: I(Pika.FlagIcon, Pika.FlagSolidIcon), section: "Content" },
+      { name: "Banners & Carousel", href: "/admin/banners", icon: I(Pika.FlagIcon, Pika.FlagSolidIcon), section: "Content" },
       { name: "Settings", href: "/admin/settings", icon: I(Pika.FilterHorizontalIcon, Pika.FilterHorizontalSolidIcon), section: "System" },
     ];
   };
