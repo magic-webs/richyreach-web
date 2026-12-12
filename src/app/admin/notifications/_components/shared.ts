@@ -34,6 +34,10 @@ export interface Broadcast {
   imageUrl: string | null;
   deepLink: string | null;
   type: NotificationType;
+  /** Also emailed to everyone in the audience. */
+  alsoEmail: boolean;
+  emailsSent: number;
+  emailsFailed: number;
   targetMode: TargetMode;
   targetUserIds: string[] | null;
   status: BroadcastStatus;
@@ -59,6 +63,7 @@ export interface PushTemplate {
   imageUrl: string | null;
   deepLink: string | null;
   type: NotificationType;
+  alsoEmail: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -78,6 +83,7 @@ export interface ComposeSeed {
   imageUrl: string;
   deepLink: string;
   type: NotificationType;
+  alsoEmail: boolean;
   targetMode?: TargetMode;
   targetUserIds?: string[];
 }
@@ -139,6 +145,7 @@ export const broadcastToSeed = (broadcast: Broadcast): ComposeSeed => ({
   imageUrl: broadcast.imageUrl ?? "",
   deepLink: broadcast.deepLink ?? "",
   type: broadcast.type,
+  alsoEmail: broadcast.alsoEmail ?? false,
   targetMode: broadcast.targetMode,
   targetUserIds: broadcast.targetUserIds ?? [],
 });
@@ -149,6 +156,7 @@ export const templateToSeed = (template: PushTemplate): ComposeSeed => ({
   imageUrl: template.imageUrl ?? "",
   deepLink: template.deepLink ?? "",
   type: template.type,
+  alsoEmail: template.alsoEmail ?? false,
 });
 
 export const buildTarget = (mode: TargetMode, userIds: string[]): BroadcastTarget =>

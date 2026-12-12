@@ -245,6 +245,15 @@ export function HistoryTab({ onDuplicate }: HistoryTabProps) {
                         </p>
                       )}
 
+                      {row.status === "sent" && row.alsoEmail && (
+                        <p className="text-xs text-slate-500">
+                          <span className="font-semibold text-slate-700 dark:text-slate-300">{row.emailsSent}</span> email
+                          {row.emailsSent === 1 ? "" : "s"} sent
+                          {row.emailsFailed > 0 && <span className="text-red-500"> · {row.emailsFailed} failed</span>}
+                          {row.emailsSent + row.emailsFailed === 0 && " (still sending, or everyone unsubscribed)"}
+                        </p>
+                      )}
+
                       {row.error && <p className="text-xs text-red-500 break-words">{row.error}</p>}
                     </div>
 

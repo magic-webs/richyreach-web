@@ -2,12 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookmarkPlus, CalendarClock, Send, TestTube2 } from "lucide-react";
+import { BookmarkPlus, CalendarClock, Mail, Send, TestTube2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ImageUploadField } from "../../campaign-images/_components/ImageUploadField";
@@ -44,6 +45,7 @@ export function ComposeTab({ seed, onSeedConsumed }: ComposeTabProps) {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [deepLink, setDeepLink] = useState("");
   const [notificationType, setNotificationType] = useState<NotificationType>("offer");
+  const [alsoEmail, setAlsoEmail] = useState(false);
   const [targetMode, setTargetMode] = useState<TargetMode>("all");
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
   const [userSearch, setUserSearch] = useState("");
@@ -57,6 +59,7 @@ export function ComposeTab({ seed, onSeedConsumed }: ComposeTabProps) {
     setImageFile(null);
     setDeepLink("");
     setNotificationType("offer");
+    setAlsoEmail(false);
     setTargetMode("all");
     setSelectedUserIds([]);
     setUserSearch("");
@@ -71,6 +74,7 @@ export function ComposeTab({ seed, onSeedConsumed }: ComposeTabProps) {
     setImageFile(null);
     setDeepLink(next.deepLink);
     setNotificationType(next.type);
+    setAlsoEmail(next.alsoEmail);
     if (next.targetMode) setTargetMode(next.targetMode);
     setSelectedUserIds(next.targetUserIds ?? []);
     // Never carried over: a duplicate of a scheduled send should not silently re-schedule.
@@ -112,6 +116,7 @@ export function ComposeTab({ seed, onSeedConsumed }: ComposeTabProps) {
     imageUrl: imageUrl.trim() || undefined,
     deepLink: deepLink.trim() || undefined,
     type: notificationType,
+    alsoEmail,
   });
 
   const sendMutation = useMutation({
@@ -141,7 +146,7 @@ export function ComposeTab({ seed, onSeedConsumed }: ComposeTabProps) {
 
   const testMutation = useMutation({
     mutationFn: async () => apiJsonBody("/admin/notifications/test", "POST", messagePayload()),
-    onSuccess: ({ message }) => toast.success(message || "Test sent to your devices"),
+    onSuccess: ({ message }) => toast.success(message || "Test sent"),
     onError: (err: any) => toast.error(err.message || "Failed to send test"),
   });
 
@@ -298,8 +303,25 @@ export function ComposeTab({ seed, onSeedConsumed }: ComposeTabProps) {
               id="notif-link"
               value={deepLink}
               onChange={(e) => setDeepLink(e.target.value)}
-              placeholder="/collab/abc123"
+              placeholder="/collab/abc123 or https://play.google.com/store/apps/details?id=com.richyreach.app"
             />
+            <p className="text-xs text-slate-500">
+              An app path opens that screen. A full https link, such as the Play Store page, opens outside the app.
+            </p>
+          </div>
+
+          <div className="flex items-start justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800/60 p-4">
+            <div className="space-y-1">
+              <Label htmlFor="notif-email" className="flex items-center gap-1.5">
+                <Mail size={14} />
+                Also send by email
+              </Label>
+              <p className="text-xs text-slate-500">
+                Everyone in the audience also gets this as an email, unless they unsubscribed from news emails. A
+                Google Play link in the deep link turns it into an &ldquo;Update the app&rdquo; email.
+              </p>
+            </div>
+            <Switch id="notif-email" checked={alsoEmail} onCheckedChange={(v) => setAlsoEmail(v)} />
           </div>
 
           <div className="pt-2 border-t border-slate-200 dark:border-slate-800/60">

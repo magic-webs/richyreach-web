@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -50,7 +51,7 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
 
   const [editing, setEditing] = useState<PushTemplate | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PushTemplate | null>(null);
-  const [draft, setDraft] = useState({ name: "", title: "", body: "", imageUrl: "", deepLink: "", type: "offer" });
+  const [draft, setDraft] = useState({ name: "", title: "", body: "", imageUrl: "", deepLink: "", type: "offer", alsoEmail: false });
 
   const { data: templates = [], isLoading } = useQuery<PushTemplate[]>({
     queryKey: ["pushTemplates"],
@@ -66,6 +67,7 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
       imageUrl: template.imageUrl ?? "",
       deepLink: template.deepLink ?? "",
       type: template.type,
+      alsoEmail: template.alsoEmail ?? false,
     });
   };
 
@@ -133,6 +135,11 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
                     <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border bg-primary/5 text-primary border-primary/10">
                       {template.type}
                     </span>
+                    {template.alsoEmail && (
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400">
+                        Push + email
+                      </span>
+                    )}
                   </div>
                   {template.title && <p className="text-xs font-medium text-slate-600 dark:text-slate-400 truncate">{template.title}</p>}
                   {template.body && <p className="text-xs text-slate-500 line-clamp-2">{template.body}</p>}
@@ -242,6 +249,14 @@ export function TemplatesTab({ onUseTemplate }: TemplatesTabProps) {
                 value={draft.deepLink}
                 onChange={(e) => setDraft((d) => ({ ...d, deepLink: e.target.value }))}
                 placeholder="/collab/abc123"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor="tpl-email">Also send by email</Label>
+              <Switch
+                id="tpl-email"
+                checked={draft.alsoEmail}
+                onCheckedChange={(v) => setDraft((d) => ({ ...d, alsoEmail: v }))}
               />
             </div>
           </div>
